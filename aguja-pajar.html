@@ -28,7 +28,7 @@ button:disabled{opacity:.4;cursor:default}
 <div class="p" id="top"><span>💰 <b id="m">0</b></span><span>⏱ <b id="t">0:00</b></span><span>🧵 <b id="n">0</b></span><span id="ng"></span><span id="inv"></span><span id="h"></span></div>
 <div class="p" id="pan"></div>
 <div id="toast"></div>
-<div id="xh"></div><div class="p" id="bot"><button id="vw"></button><button id="lf">⬅</button><button id="fw">⬆</button><button id="bk">⬇</button><button id="rt">➡</button><button id="mn">🛒 Menú</button><button id="sl">💵 Vender</button><button id="zi">＋</button><button id="zo">－</button><button id="hc"></button><button id="nw">Nuevo pajar</button></div>
+<div id="xh"></div><div class="p" id="bot"><button id="vw"></button><button id="lf">⬅</button><button id="fw">⬆</button><button id="bk">⬇</button><button id="rt">➡</button><button id="act" style="display:none;font-weight:700"></button><button id="zi">＋</button><button id="zo">－</button><button id="hc"></button><button id="nw">Nuevo pajar</button></div>
 <div id="win"><div><h2>🪡 ¡La encontraste!</h2><p id="ws"></p><button id="again">Siguiente pajar (New Game+)</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>if(typeof THREE==='undefined')document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
@@ -39,7 +39,7 @@ addEventListener('error',e=>show((e.message||'')+' (línea '+e.lineno+')'));addE
 </script>
 <script>
 const $=id=>document.getElementById(id),C=$('c'),rnd=(a,b)=>a+Math.random()*(b-a);
-const MAXN=67500,RAD=5.5;
+const MAXN=27000,RAD=5.5;
 const TOOLS=[{n:'Manos',r:.35,p:0},{n:'Rastrillo',r:.6,p:40},{n:'Pala',r:1,p:150},{n:'Aspiradora',r:1.6,p:450}];
 const IT={basura:{ic:'🗑️',v:1,w:.55},material:{ic:'🧱',v:3,w:.25},metal:{ic:'⚙️',v:8,w:.14},joya:{ic:'💎',v:40,w:.06}};
 let G={money:0,inv:{basura:0,material:0,metal:0,joya:0},tool:0,detector:0,workers:0,pts:0,sk:{vel:0,efi:0,sue:0},ng:0,streak:0,order:null,bag:0,belt:0,sorter:0,baler:0,cart:0,hc:0,bi:{basura:0,material:0,metal:0,joya:0}};
@@ -52,20 +52,20 @@ try{const s=JSON.parse(localStorage.getItem('aguja3d'));if(s&&typeof s==='object
  G.order=(s.order&&IT[s.order.k]&&Number.isFinite(+s.order.n)&&Number.isFinite(+s.order.r))?{k:s.order.k,n:+s.order.n,r:+s.order.r}:null}}catch(e){}
 const save=()=>{try{localStorage.setItem('aguja3d',JSON.stringify(G))}catch(e){}};
 let N=45000,S='play',removed=0,t0=0,nd=new THREE.Vector3(),th=.8,ph=1.0,dist=15,tgt=new THREE.Vector3(0,1.5,0),tgtGoal=tgt.clone(),clock=0,wt=0,sw=0,cartM=null,panelBusy=false,FP=true,TPV=true,mvg=0,walk=0,swingT=0,px=0,pz=9,yaw=0,pitch=.2,hold=0,lastDig=0,K={};
-function toast(s){const t=$('toast');t.textContent=s;t.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.opacity=0,2400)}
+function toast(s,ms){const t=$('toast');t.textContent=s;t.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.opacity=0,ms||2400)}
 
 const scene=new THREE.Scene(),SKY=new THREE.Color(),DAY=new THREE.Color(0xcfe8f5),NIGHT=new THREE.Color(0x0e1426);
 scene.background=SKY;scene.fog=new THREE.Fog(0xcfe8f5,45,130);
-const cam=new THREE.PerspectiveCamera(55,1,.1,250),ren=new THREE.WebGLRenderer({canvas:C,antialias:true});
-ren.setPixelRatio(Math.min(devicePixelRatio,2));
+const cam=new THREE.PerspectiveCamera(55,1,.1,250),ren=new THREE.WebGLRenderer({canvas:C,antialias:devicePixelRatio<2,powerPreference:'high-performance'});
+let pr=Math.min(devicePixelRatio,1.5);ren.setPixelRatio(pr);
 let RW=0,RH=0;function resize(){const w=C.clientWidth,h=C.clientHeight;if(!w||!h)return;RW=w;RH=h;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);
 const amb=new THREE.AmbientLight(0xffffff,.8),dl=new THREE.DirectionalLight(0xffffff,.7);dl.position.set(8,14,6);scene.add(amb,dl);
 const ground=new THREE.Mesh(new THREE.CylinderGeometry(70,70,.4,48),new THREE.MeshLambertMaterial({color:0x6f9a45}));ground.position.y=-.2;scene.add(ground);
-const hay=new THREE.InstancedMesh(new THREE.BoxGeometry(.05,.05,.7),new THREE.MeshLambertMaterial(),MAXN);
+const hay=new THREE.InstancedMesh(new THREE.CylinderGeometry(.045,.045,1,3,1,true),new THREE.MeshLambertMaterial(),MAXN);
 hay.instanceMatrix.setUsage(THREE.DynamicDrawUsage);hay.frustumCulled=false;scene.add(hay);
 const needle=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.75,8),new THREE.MeshLambertMaterial({color:0xf1f5f9,emissive:0x333a44}));scene.add(needle);
-const POS=new Float32Array(MAXN*3),gone=new Uint8Array(MAXN),ZERO=new THREE.Matrix4().makeScale(0,0,0);
+const POS=new Float32Array(MAXN*3);
 const wm=[];function syncW(){while(wm.length<G.workers){const m=new THREE.Mesh(new THREE.BoxGeometry(.5,1.1,.5),new THREE.MeshLambertMaterial({color:0x2563eb}));scene.add(m);wm.push(m)}}
 
 const me=new THREE.Group(),LM=c=>new THREE.MeshLambertMaterial({color:c}),LB=(w,h,d,c,x,y,z,p=me)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),LM(c));b.position.set(x,y,z);p.add(b);return b},PV=(x,y)=>{const g=new THREE.Group();g.position.set(x,y,0);me.add(g);return g};
@@ -78,16 +78,35 @@ me.position.set(0,0,9);scene.add(me);
 (function(){const B=(g,c,x,y,z)=>{const m=new THREE.Mesh(g,LM(c));m.position.set(x,y,z);scene.add(m);return m};
 B(new THREE.CylinderGeometry(15,15,.42,48),0xb59b5a,0,-.2,0);
 for(let i=0;i<16;i++){const a=i*.83+.3,r=rnd(26,50),x=Math.cos(a)*r,z=Math.sin(a)*r,h=rnd(3.5,5.5);B(new THREE.CylinderGeometry(.25,.35,2,6),0x6b4423,x,1,z);B(new THREE.ConeGeometry(rnd(1.6,2.5),h,8),0x2f6b34,x,1.7+h/2,z)}
-for(let i=0;i<48;i++){const a=i/48*6.283,a2=a+.065;B(new THREE.BoxGeometry(.15,1.1,.15),0x7a5230,Math.cos(a)*15.5,.55,Math.sin(a)*15.5);const r=B(new THREE.BoxGeometry(2.1,.1,.08),0x8b5e34,Math.cos(a2)*15.5,.8,Math.sin(a2)*15.5);r.rotation.y=Math.atan2(-Math.cos(a2),-Math.sin(a2))}
+{const fp=new THREE.InstancedMesh(new THREE.BoxGeometry(.15,1.1,.15),LM(0x7a5230),48),fr=new THREE.InstancedMesh(new THREE.BoxGeometry(2.1,.1,.08),LM(0x8b5e34),48),o=new THREE.Object3D();
+for(let i=0;i<48;i++){const a=i/48*6.283,a2=a+.065;o.rotation.set(0,0,0);o.position.set(Math.cos(a)*15.5,.55,Math.sin(a)*15.5);o.updateMatrix();fp.setMatrixAt(i,o.matrix);
+ o.position.set(Math.cos(a2)*15.5,.8,Math.sin(a2)*15.5);o.rotation.set(0,Math.atan2(-Math.cos(a2),-Math.sin(a2)),0);o.updateMatrix();fr.setMatrixAt(i,o.matrix)}
+fp.frustumCulled=fr.frustumCulled=false;scene.add(fp,fr)}
 const bx=-32,bz=-24;B(new THREE.BoxGeometry(9,5,6.5),0xb03a2e,bx,2.5,bz);B(new THREE.BoxGeometry(2.6,3.2,.12),0x4a1d12,bx,1.6,bz+3.3);
 for(const s of[-1,1]){const r=B(new THREE.BoxGeometry(9.6,.25,4),0x5b3a29,bx,5.9,bz+s*1.55);r.rotation.x=s*.5}
 for(let i=0;i<7;i++){const a=i*.9+1,r=rnd(19,26),b=B(new THREE.CylinderGeometry(.9,.9,1.2,14),0xd9b44a,Math.cos(a)*r,.9,Math.sin(a)*r);b.rotation.z=Math.PI/2;b.rotation.y=rnd(0,3)}
 const sm=new THREE.Mesh(new THREE.SphereGeometry(7,20,14),new THREE.MeshBasicMaterial({color:0xfff3b0,fog:false}));sm.position.set(70,75,-90);scene.add(sm);
 for(let i=0;i<8;i++){const g=new THREE.Group(),a=i*.8,r=rnd(80,120);for(let k=0;k<4;k++){const c=new THREE.Mesh(new THREE.SphereGeometry(rnd(5,9),10,8),new THREE.MeshBasicMaterial({color:0xffffff,fog:false,transparent:true,opacity:.9}));c.position.set(k*7-10,rnd(-1,2),rnd(-3,3));g.add(c)}g.position.set(Math.cos(a)*r,rnd(45,65),Math.sin(a)*r);scene.add(g)}})();
+
+// ---- Puestos físicos: tienda y venta ----
+const SR=11.5,SHOP={x:Math.cos(Math.PI/2+.8)*SR,z:Math.sin(Math.PI/2+.8)*SR},SELL={x:Math.cos(Math.PI/2-.8)*SR,z:Math.sin(Math.PI/2-.8)*SR};
+function mkSign(txt,col,w,h){const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.fillStyle=col;g.fillRect(0,0,512,128);g.strokeStyle='#fff';g.lineWidth=8;g.strokeRect(4,4,504,120);g.fillStyle='#fff';g.font='bold 60px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,256,68);
+ return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),side:THREE.DoubleSide}))}
+function mkStall(P,c1,txt,scol,kind){const g=new THREE.Group(),M=(w,h,d,c,x,y,z,pa=g)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),LM(c));b.position.set(x,y,z);pa.add(b);return b};
+ M(3,1,1,0x8b5e34,0,.5,.7);M(3.3,.1,1.3,0xe8d5a3,0,1.05,.7);
+ for(const x of[-1.5,1.5]){M(.12,2.6,.12,0x5b3a29,x,1.3,1.25);M(.12,2.6,.12,0x5b3a29,x,1.3,-.9)}
+ M(3,1.7,.15,0x6b4423,0,.85,-.95);M(2.8,.08,.5,0x8b5e34,0,1.2,-.7);M(2.8,.08,.5,0x8b5e34,0,1.7,-.7);
+ const aw=new THREE.Group();aw.position.set(0,2.65,.15);aw.rotation.x=.18;g.add(aw);for(let i=0;i<6;i++)M(.52,.08,2.6,i%2?0xffffff:c1,-1.3+i*.52,0,0,aw);
+ if(kind===0){[0xd63a3a,0x2563eb,0xfacc15,0x22c55e,0xa855f7].forEach((c,i)=>M(.32,.32,.32,c,-1.1+i*.55,1.26,.7));[0xf59e0b,0x0ea5e9,0xef4444].forEach((c,i)=>M(.35,.35,.35,c,-.9+i*.9,1.4,-.7))}
+ else{for(let i=0;i<4;i++){const m=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.07,14),LM(0xfacc15));m.position.set(-1+i*.65,1.12+(i%2)*.07,.7);g.add(m)}M(.8,.8,.8,0x8b5e34,-1.9,.4,.2);M(.7,.7,.7,0xa0703a,-1.9,1.15,.2)}
+ const sg=mkSign(txt,scol,2.9,.72);sg.position.set(0,3.5,1.1);g.add(sg);
+ g.position.set(P.x,0,P.z);g.rotation.y=Math.atan2(-P.x,-P.z);scene.add(g);
+ const rg=new THREE.Mesh(new THREE.RingGeometry(2.7,3.2,40),new THREE.MeshBasicMaterial({color:0xfacc15,transparent:true,opacity:.5,side:THREE.DoubleSide,fog:false}));rg.rotation.x=-Math.PI/2;rg.position.set(P.x,.05,P.z);scene.add(rg);return rg}
+const RINGS=[mkStall(SHOP,0xd63a3a,'🏪 TIENDA','#b02a2a',0),mkStall(SELL,0x2e9d4f,'💵 VENDER','#1f7a3a',1)];
 function build(){
- N=G.ng>0?MAXN:45000;hay.count=N;const d=new THREE.Object3D(),c=new THREE.Color();
+ N=G.ng>0?MAXN:18000;hay.count=N;const d=new THREE.Object3D(),c=new THREE.Color();
  for(let i=0;i<N;i++){let x,y,z;do{x=rnd(-RAD,RAD);y=rnd(0,RAD);z=rnd(-RAD,RAD)}while(x*x+y*y+z*z>RAD*RAD);
-  POS[3*i]=x;POS[3*i+1]=y;POS[3*i+2]=z;gone[i]=0;
+  POS[3*i]=x;POS[3*i+1]=y;POS[3*i+2]=z;
   d.position.set(x,y,z);d.rotation.set(rnd(0,6.28),rnd(0,6.28),rnd(0,6.28));d.updateMatrix();hay.setMatrixAt(i,d.matrix);
   c.setHSL(rnd(.11,.15),rnd(.5,.75),rnd(.4,.62));hay.setColorAt(i,c)}
  hay.instanceMatrix.needsUpdate=true;hay.instanceColor.needsUpdate=true;
@@ -96,11 +115,11 @@ function build(){
  removed=0;t0=0;S='play';px=0;pz=9;yaw=0;pitch=.2;tgtGoal.set(0,1.5,0);dist=15;$('t').textContent='0:00';$('win').style.display='none';
  if(!G.order)newOrder();hud();syncW();
 }
-function carve(p,r){const r2=r*r;let k=0;
- for(let i=0;i<N;i++){if(gone[i])continue;const dx=POS[3*i]-p.x,dy=POS[3*i+1]-p.y,dz=POS[3*i+2]-p.z;
-  if(dx*dx+dy*dy+dz*dz<r2){gone[i]=1;hay.setMatrixAt(i,ZERO);k++}}
- if(k){hay.instanceMatrix.needsUpdate=true;removed+=k;if(!t0)t0=performance.now()}return k}
-function give(k,w){const e=k/60*(1+.15*G.sk.sue)*(G.hc?1.5:1);let n=Math.floor(e)+(Math.random()<e%1?1:0),f={},full=0;
+function carve(p,r){const r2=r*r,ma=hay.instanceMatrix.array,ca=hay.instanceColor.array;let k=0,i=0;
+ while(i<N){const dx=POS[3*i]-p.x,dy=POS[3*i+1]-p.y,dz=POS[3*i+2]-p.z;
+  if(dx*dx+dy*dy+dz*dz<r2){const l=--N;if(i!==l){POS[3*i]=POS[3*l];POS[3*i+1]=POS[3*l+1];POS[3*i+2]=POS[3*l+2];ma.copyWithin(i*16,l*16,l*16+16);ca.copyWithin(i*3,l*3,l*3+3)}k++}else i++}
+ if(k){hay.count=N;hay.instanceMatrix.needsUpdate=true;hay.instanceColor.needsUpdate=true;removed+=k;if(!t0)t0=performance.now()}return k}
+function give(k,w){const e=k/24*(1+.15*G.sk.sue)*(G.hc?1.5:1);let n=Math.floor(e)+(Math.random()<e%1?1:0),f={},full=0;
  while(n--){let r=Math.random(),key='basura';for(const q in IT){if(r<IT[q].w){key=q;break}r-=IT[q].w}if(w)G.bi[key]++;else if(tot(G.inv)<bagCap())G.inv[key]++;else{full=1;continue}f[key]=(f[key]||0)+1}
  return Object.keys(f).map(q=>'+'+f[q]+' '+IT[q].ic).join('  ')+(full?' 🎒 ¡Llena!':'')}
 function heat(p){if(!G.detector||G.hc){$('h').textContent=G.hc?'☠️ Hardcore: sin pistas':'🧭 Compra un detector para tener pistas';return}
@@ -109,16 +128,16 @@ const rc=new THREE.Raycaster(),mv=new THREE.Vector2();
 function dig(cx,cy){if(S!=='play')return;swingT=.3;const r=C.getBoundingClientRect();
  if(FP&&S==='play')mv.set(0,0);else mv.set((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height)*2+1);rc.setFromCamera(mv,cam);
  const o=rc.ray.origin,D=rc.ray.direction;let best=Infinity;
- for(let i=0;i<N;i++){if(gone[i])continue;const vx=POS[3*i]-o.x,vy=POS[3*i+1]-o.y,vz=POS[3*i+2]-o.z,t=vx*D.x+vy*D.y+vz*D.z;
+ for(let i=0;i<N;i++){const vx=POS[3*i]-o.x,vy=POS[3*i+1]-o.y,vz=POS[3*i+2]-o.z,t=vx*D.x+vy*D.y+vz*D.z;
   if(t<0||t>=best)continue;if(vx*vx+vy*vy+vz*vz-t*t<.09)best=t}
  const nh=rc.intersectObject(needle),dn=nh.length?nh[0].distance:Infinity,first=Math.min(best,dn);
  if(first===Infinity||(FP&&first>(TPV?16:10)))return;
  if(dn<=best+.15)return win();
  const p=new THREE.Vector3().copy(D).multiplyScalar(best).add(o);
  const k=carve(p,TOOLS[G.tool].r*(G.hc?.7:1));if(k){const f=give(k);if(f)toast(f);heat(p);hud();save()}}
-function workerTick(){if(tot(G.bi)>=beltCap()){$('h').textContent='🚧 Cinta atascada: vacíala o mejora el clasificador';return}let any=0;
+function workerTick(){if(N<1)return;if(tot(G.bi)>=beltCap()){$('h').textContent='🚧 Cinta atascada: vacíala o mejora el clasificador';return}let any=0;
  for(let w=0;w<G.workers;w++){let best=-1,bi=-1;
-  for(let j=0;j<25;j++){const i=Math.floor(Math.random()*N);if(!gone[i]&&POS[3*i+1]>best){best=POS[3*i+1];bi=i}}
+  for(let j=0;j<25;j++){const i=Math.floor(Math.random()*N);if(POS[3*i+1]>best){best=POS[3*i+1];bi=i}}
   if(bi<0)continue;any+=give(carve(new THREE.Vector3(POS[3*bi],POS[3*bi+1],POS[3*bi+2]),.7),1)?1:0}
  hud()}
 function win(){S='won';needle.material.emissive.set(0xfbbf24);tgtGoal.copy(nd);dist=5;G.pts+=G.hc?6:3;save();
@@ -134,6 +153,7 @@ function newOrder(){const k=['basura','material','metal'][Math.floor(Math.random
  G.order={k,n,r:Math.ceil(n*IT[k].v*1.8)}}
 const wc=()=>Math.round(100*Math.pow(1.6,G.workers));
 function buy(a){
+ if(a==='close'){$('pan').style.display='none';return}
  if(a==='tool'){const T=TOOLS[G.tool+1];if(T&&G.money>=T.p){G.money-=T.p;G.tool++}}
  else if(a==='det'&&G.money>=250&&!G.detector){G.money-=250;G.detector=1}
  else if(a==='wk'&&G.workers<8&&G.money>=wc()){G.money-=wc();G.workers++;syncW()}
@@ -153,7 +173,7 @@ function hud(){$('m').textContent=G.money.toLocaleString('es-ES');$('n').textCon
  $('inv').textContent=Object.keys(IT).map(k=>IT[k].ic+G.inv[k]).join(' ')+' · 🎒 '+tot(G.inv)+'/'+bagCap()+' · 🚧 '+tot(G.bi)+'/'+beltCap();
  if($('pan').style.display==='flex'&&!panelBusy)panel()}
 function bt(a,txt,cost,d){return '<button data-a="'+a+'"'+(G.money<cost?' disabled':'')+'>'+txt+' · '+cost+' 💰<br><small>'+d+'</small></button>'}
-function panel(){const T=TOOLS[G.tool+1],o=G.order,h=['<h3>Tienda</h3>'];
+function panel(){const T=TOOLS[G.tool+1],o=G.order,h=['<h3>🏪 Tienda</h3><button data-a="close">✖ Cerrar</button>'];
  h.push('<small>Herramienta actual: '+TOOLS[G.tool].n+'</small>');
  if(T)h.push(bt('tool','Comprar '+T.n,T.p,'Quita más paja de cada vez'));
  if(!G.detector)h.push(bt('det','Detector',250,'Pistas de temperatura al cavar'));
@@ -172,8 +192,11 @@ function panel(){const T=TOOLS[G.tool+1],o=G.order,h=['<h3>Tienda</h3>'];
  $('pan').innerHTML=h.join('')}
 $('pan').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.a)buy(b.dataset.a)});
 $('pan').addEventListener('pointerdown',()=>panelBusy=true);addEventListener('pointerup',()=>setTimeout(()=>panelBusy=false,50));
-$('mn').onclick=()=>{const p=$('pan');p.style.display=p.style.display==='flex'?'none':'flex';if(p.style.display==='flex')panel()};
-$('sl').onclick=()=>sell(false);
+let near=null;
+const nearSt=()=>Math.hypot(px-SHOP.x,pz-SHOP.z)<3.4?SHOP:Math.hypot(px-SELL.x,pz-SELL.z)<3.4?SELL:null;
+function interact(){if(!near)return;if(document.pointerLockElement)document.exitPointerLock();
+ if(near===SHOP){const p=$('pan');p.style.display=p.style.display==='flex'?'none':'flex';if(p.style.display==='flex')panel()}else sell(false)}
+$('act').onclick=interact;
 
 // Control
 let dr=null;
@@ -199,12 +222,12 @@ function digC(){dig(0,0)}
 function vw(){$('vw').textContent=FP?(TPV?'🧍 3ª persona':'👁 1ª persona'):'🔭 Órbita'}
 $('vw').onclick=()=>{if(FP&&TPV)TPV=false;else if(FP)FP=false;else{FP=true;TPV=true}if(!FP&&document.pointerLockElement)document.exitPointerLock();vw()};vw();
 document.addEventListener('mousemove',e=>{if(FP&&document.pointerLockElement===C){yaw-=e.movementX*.0025;pitch=Math.max(-1.2,Math.min(1.2,pitch-e.movementY*.0025))}});
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();K[k]=1;if(k==='e'){if(document.pointerLockElement)document.exitPointerLock();$('mn').click()}});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();K[k]=1;if(k==='e')interact()});
 addEventListener('keyup',e=>K[e.key.toLowerCase()]=0);
 ['fw','bk','lf','rt'].forEach((id,i)=>{const b=$(id),k='wsad'[i];b.onpointerdown=e=>{e.preventDefault();K[k]=1};b.onpointerup=b.onpointerleave=()=>K[k]=0});
-let last=performance.now();
+let last=performance.now(),xhv=null,fa=0,fc=0,warm=0;
 function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;clock+=dt;
- if(t0&&S==='play'){const s=Math.floor((now-t0)/1000);$('t').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+ if(t0&&S==='play'){const s=Math.floor((now-t0)/1000);const tx=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(tx!==$('t').textContent)$('t').textContent=tx}
  if(S==='play'&&G.workers){wt+=dt;if(wt>2.5/(1+.25*G.sk.vel)/(G.cart?1.4:1)){wt=0;if(!t0)t0=now;workerTick()}}
  if(G.sorter){sw+=dt;if(sw>1){sw=0;sort()}}
  if(G.cart){if(!cartM)mkCart();const a=-clock*.25;cartM.position.set(Math.cos(a)*10.5,0,Math.sin(a)*10.5);cartM.rotation.y=Math.PI/2-a}
@@ -214,15 +237,18 @@ function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;clock+=dt;
  wm.forEach((m,i)=>{const a=i/Math.max(1,wm.length)*6.283+clock*.05;m.position.set(Math.cos(a)*8,.55+Math.abs(Math.sin(clock*3+i))*.1,Math.sin(a)*8)});
  if(C.clientWidth!==RW||C.clientHeight!==RH)resize();tgt.lerp(tgtGoal,.08);const w=(C.clientWidth/C.clientHeight)||1,k=Math.max(1,1.4/w);
  cam.position.set(tgt.x+dist*k*Math.sin(ph)*Math.cos(th),tgt.y+dist*k*Math.cos(ph),tgt.z+dist*k*Math.sin(ph)*Math.sin(th));cam.lookAt(tgt);
- if(FP&&S==='play'){const f=(K.w?1:0)-(K.s?1:0),rr=(K.d?1:0)-(K.a?1:0),sp=(G.cart?7:4.5)*dt;
+ if(S==='play'){const f=(K.w?1:0)-(K.s?1:0),rr=(K.d?1:0)-(K.a?1:0),sp=(G.cart?7:4.5)*dt;
  px+=(-Math.sin(yaw)*f+Math.cos(yaw)*rr)*sp;pz+=(-Math.cos(yaw)*f-Math.sin(yaw)*rr)*sp;
  const d=Math.hypot(px,pz)||1,c=Math.max(6.4,Math.min(13,d));px=px/d*c;pz=pz/d*c;
- mvg=(f||rr)?1:0;if(TPV){const sy=Math.sin(yaw),cy=Math.cos(yaw);cam.position.set(px+sy*4.6,Math.max(.6,2.7-pitch*3),pz+cy*4.6);cam.lookAt(px-sy*6,1.3+pitch*5,pz-cy*6)}else{cam.position.set(px,1.7,pz);cam.rotation.order='YXZ';cam.rotation.set(pitch,yaw,0)}
- if(hold&&now-lastDig>140){lastDig=now;digC()}}
+ mvg=(f||rr)?1:0;if(!FP){}else if(TPV){const sy=Math.sin(yaw),cy=Math.cos(yaw);cam.position.set(px+sy*4.6,Math.max(.6,2.7-pitch*3),pz+cy*4.6);cam.lookAt(px-sy*6,1.3+pitch*5,pz-cy*6)}else{cam.position.set(px,1.7,pz);cam.rotation.order='YXZ';cam.rotation.set(pitch,yaw,0)}
+ if(FP&&hold&&now-lastDig>140){lastDig=now;digC()}}
+ {const nn=S==='play'?nearSt():null;if(nn!==near){near=nn;const a=$('act');if(near){a.style.display='';a.textContent=near===SHOP?'🏪 Abrir tienda (E)':'💵 Vender (E)'}else{a.style.display='none';$('pan').style.display='none'}}}
+ RINGS.forEach(r=>r.material.opacity=.35+.25*Math.sin(clock*4));
  me.visible=!(FP&&!TPV);me.position.set(px,0,pz);me.rotation.y=yaw+Math.PI;if(mvg)walk+=dt*9;const sw2=mvg?Math.sin(walk)*.8:0;me.legL.rotation.x=sw2;me.legR.rotation.x=-sw2;me.armL.rotation.x=-sw2*.7;swingT=Math.max(0,swingT-dt);me.armR.rotation.x=swingT>0?-1.4+Math.sin(swingT*20)*.8:sw2*.7;mvg=0;
- $('xh').style.display=FP&&S==='play'?'block':'none';
+ {const xv=FP&&S==='play';if(xv!==xhv){xhv=xv;$('xh').style.display=xv?'block':'none'}}
+ if(!document.hidden&&++warm>90){fa+=dt;fc++;if(fc>=40){const av=fa/fc;fa=0;fc=0;if(av>.034&&pr>.55){pr=Math.max(.55,pr*.8);ren.setPixelRatio(pr);resize()}}}
  ren.render(scene,cam);requestAnimationFrame(loop)}
 setInterval(()=>{if(!panelBusy&&$('pan').style.display==='flex')panel()},2000);
 resize();build();requestAnimationFrame(loop);
-toast('Ahora en 3ª persona · el botón de vista cambia a 1ª persona u órbita · WASD mover · Clic cavar · E menú. ¡Busca la aguja plateada!');
+toast('WASD mover · clic cavar · Camina hasta la 🏪 TIENDA (izquierda) o el 💵 puesto de VENTA (derecha) y pulsa E. ¡Busca la aguja plateada!',6000);
 </script></body></html>
