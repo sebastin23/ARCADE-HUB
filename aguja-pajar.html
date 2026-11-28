@@ -121,6 +121,46 @@ function mkStall(P,c1,txt,scol,kind){const g=new THREE.Group(),M=(w,h,d,c,x,y,z,
  g.position.set(P.x,0,P.z);g.rotation.y=Math.atan2(-P.x,-P.z);scene.add(g);
  const rg=new THREE.Mesh(new THREE.RingGeometry(2.7,3.2,40),new THREE.MeshBasicMaterial({color:0xfacc15,transparent:true,opacity:.5,side:THREE.DoubleSide,fog:false}));rg.rotation.x=-Math.PI/2;rg.position.set(P.x,.05,P.z);scene.add(rg);return rg}
 const RINGS=[mkStall(SHOP,0xd63a3a,'🏪 TIENDA','#b02a2a',0),mkStall(SELL,0x2e9d4f,'💵 VENDER','#1f7a3a',1)];
+
+// ---- Cinta transportadora física ----
+const BA=-.5,BU={x:Math.cos(BA),z:Math.sin(BA)},BL=5.3,BM=8.35,BIN={x:BU.x*11.6,z:BU.z*11.6};
+const beltG=new THREE.Group();beltG.position.set(BU.x*BM,0,BU.z*BM);beltG.rotation.y=-BA;scene.add(beltG);
+const endG=new THREE.Group();endG.position.set(BIN.x,0,BIN.z);endG.rotation.y=-BA;scene.add(endG);
+const Bx=(w,h,d,c,x,y,z,pa)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),LM(c));b.position.set(x,y,z);pa.add(b);return b};
+Bx(BL,.22,1.1,0x2b2f36,0,.17,0,beltG);Bx(BL,.14,.12,0xd9a93d,0,.3,.6,beltG);Bx(BL,.14,.12,0xd9a93d,0,.3,-.6,beltG);
+for(const x of[-BL/2+.2,0,BL/2-.2])for(const z of[-.5,.5])Bx(.1,.12,.1,0x555b66,x,.06,z,beltG);
+for(const x of[-BL/2,BL/2]){const r=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,1,12),LM(0x1a1d22));r.rotation.x=Math.PI/2;r.position.set(x,.2,0);beltG.add(r)}
+Bx(.8,.5,1.4,0x8b6b3a,-BL/2-.3,.3,0,beltG);
+const stripes=new THREE.InstancedMesh(new THREE.BoxGeometry(.12,.02,.95),LM(0x4a505c),14),items=new THREE.InstancedMesh(new THREE.BoxGeometry(.3,.3,.3),new THREE.MeshLambertMaterial(),48);
+stripes.frustumCulled=items.frustumCulled=false;beltG.add(stripes,items);{const c0=new THREE.Color();for(let i=0;i<48;i++)items.setColorAt(i,c0)}items.count=0;
+Bx(.06,1,.06,0x444a55,-BL/2+.2,.7,.95,beltG);
+const lamp=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),new THREE.MeshBasicMaterial({color:0x22c55e}));lamp.position.set(-BL/2+.2,1.3,.95);beltG.add(lamp);
+const lc=document.createElement('canvas');lc.width=256;lc.height=64;const lx=lc.getContext('2d'),ltex=new THREE.CanvasTexture(lc);
+const lbl=new THREE.Sprite(new THREE.SpriteMaterial({map:ltex,transparent:true,fog:false}));lbl.scale.set(2.8,.7,1);lbl.position.set(0,1.7,0);beltG.add(lbl);
+function setLbl(t){lx.clearRect(0,0,256,64);lx.fillStyle='rgba(0,0,0,.65)';lx.fillRect(0,6,256,52);lx.fillStyle='#fff';lx.font='bold 28px system-ui,sans-serif';lx.textAlign='center';lx.textBaseline='middle';lx.fillText(t,128,33);ltex.needsUpdate=true}
+// final: caja de recogida + máquinas
+Bx(1.5,.7,1.5,0x8b5e34,.5,.35,0,endG);Bx(1.3,.05,1.3,0x3a2a18,.5,.72,0,endG);
+Bx(.08,2,.08,0x5b3a29,-.3,1,-.9,endG);Bx(.08,2,.08,0x5b3a29,-.3,1,.9,endG);
+const bsg=mkSign('📦 RECOGER','#7a4a1a',2.3,.58);bsg.position.set(-.3,2.3,0);bsg.rotation.y=Math.PI/2;endG.add(bsg);
+const sorterM=new THREE.Group();sorterM.position.set(.3,0,2.3);endG.add(sorterM);Bx(1.5,1.6,1.2,0x2c4a8a,0,.8,0,sorterM);Bx(.9,.4,.9,0x9aa4b2,0,1.8,0,sorterM);Bx(.3,.3,.05,0x22c55e,.4,1.2,.62,sorterM);
+const ssg=mkSign('⚙️ CLASIFICADOR','#1e3a8a',2.4,.6);ssg.position.set(0,2.5,0);sorterM.add(ssg);
+const balerM=new THREE.Group();balerM.position.set(.3,0,-2.3);endG.add(balerM);Bx(1.3,1.1,1.2,0xb03a2e,0,.55,0,balerM);Bx(1,.15,1,0x555b66,0,1.2,0,balerM);
+const bbg=mkSign('🗜️ COMPACTADORA','#8a2a20',2.4,.6);bbg.position.set(0,2.1,0);balerM.add(bbg);
+{const rg=new THREE.Mesh(new THREE.RingGeometry(2.7,3.2,40),new THREE.MeshBasicMaterial({color:0xfacc15,transparent:true,opacity:.5,side:THREE.DoubleSide,fog:false}));rg.rotation.x=-Math.PI/2;rg.position.set(BIN.x,.05,BIN.z);scene.add(rg);RINGS.push(rg)}
+let bph=0,bKey='',bTxt='';const BC=[0x7a6a58,0xc2823a,0x7fa1c4,0x38e8e0],BK=['basura','material','metal','joya'],bd=new THREE.Object3D(),bcol=new THREE.Color();
+function beltTick(dt){const tt=tot(G.bi),cap=beltCap(),jam=tt>=cap;
+ if((G.workers>0||tt>0)&&!jam)bph=(bph+dt*.12)%1;
+ for(let k=0;k<14;k++){bd.position.set(((k/14+bph)%1-.5)*BL,.29,0);bd.rotation.set(0,0,0);bd.scale.set(1,1,1);bd.updateMatrix();stripes.setMatrixAt(k,bd.matrix)}stripes.instanceMatrix.needsUpdate=true;
+ const n=Math.min(tt,48),c=BK.map(k=>tt?Math.round(G.bi[k]*n/tt):0);let sm=c.reduce((a,b)=>a+b,0);for(let i=0;sm>n;i=(i+1)%4)if(c[i]>0){c[i]--;sm--}
+ const arr=[];while(arr.length<n){let pushed=0;for(let i=0;i<4&&arr.length<n;i++)if(c[i]>0){arr.push(i);c[i]--;pushed=1}if(!pushed)arr.push(0)}
+ const key=arr.join('');if(key!==bKey){bKey=key;for(let j=0;j<n;j++)items.setColorAt(j,bcol.setHex(BC[arr[j]]));items.instanceColor.needsUpdate=true}
+ for(let j=0;j<n;j++){const sp=(j/n+bph)%1,sc=Math.min(1,sp*8,(1-sp)*8);bd.position.set((sp-.5)*BL,.43,((j*37)%5-2)*.12);bd.rotation.set(0,j,0);bd.scale.setScalar(sc);bd.updateMatrix();items.setMatrixAt(j,bd.matrix)}
+ items.count=n;items.instanceMatrix.needsUpdate=true;
+ lamp.material.color.setHex(jam?0xef4444:0x22c55e);
+ const t='🚧 Cinta nv.'+(G.belt+1)+' · '+tt+'/'+cap;if(t!==bTxt){bTxt=t;setLbl(t)}
+ sorterM.visible=G.sorter>0;balerM.visible=G.baler>0}
+function collect(){let m=0;for(const k in G.bi){const f=Math.min(G.bi[k],Math.max(0,bagCap()-tot(G.inv)));G.inv[k]+=f;G.bi[k]-=f;m+=f}
+ if(m){toast('📦 +'+m+' de la cinta a la mochila');hud();save()}else if(tot(G.bi)>0&&performance.now()-(collect.l||0)>3500){collect.l=performance.now();toast('🎒 Mochila llena: vende en el puesto verde 💵')}}
 function build(){
  N=G.ng>0?MAXN:18000;hay.count=N;const d=new THREE.Object3D(),c=new THREE.Color();
  for(let i=0;i<N;i++){let x,y,z;do{x=rnd(-RAD,RAD);y=rnd(0,RAD);z=rnd(-RAD,RAD)}while(x*x+y*y+z*z>RAD*RAD);
@@ -201,7 +241,6 @@ function panel(){const T=TOOLS[G.tool+1],o=G.order,h=['<h3>🏪 Tienda</h3><butt
  if(G.belt<3)h.push(bt('belt','Mejorar cinta',[100,250,600][G.belt],'Capacidad actual: '+beltCap()));
  if(G.sorter<3)h.push(bt('sor','Clasificador nv.'+(G.sorter+1),[200,500,1200][G.sorter],'Vende solo lo que llega por la cinta'));
  if(G.baler<3)h.push(bt('bal','Compactadora nv.'+(G.baler+1),[300,700,1500][G.baler],'Ventas de la cinta +25 %'));
- h.push('<button data-a="eb">Vaciar cinta a la mochila</button>');
  h.push('<h3>Habilidades · '+G.pts+' pts</h3>');
  [['vel','Velocidad de trabajadores'],['efi','Eficiencia: ventas +15 %'],['sk'.slice(0,0)+'sue','Suerte: más objetos +15 %']].forEach(s=>
   h.push('<button data-a="sk'+s[0]+'"'+(G.pts<1||G.sk[s[0]]>=5?' disabled':'')+'>'+s[1]+' · nivel '+G.sk[s[0]]+'/5</button>'));
@@ -211,7 +250,7 @@ function panel(){const T=TOOLS[G.tool+1],o=G.order,h=['<h3>🏪 Tienda</h3><butt
 $('pan').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.a)buy(b.dataset.a)});
 $('pan').addEventListener('pointerdown',()=>panelBusy=true);addEventListener('pointerup',()=>setTimeout(()=>panelBusy=false,50));
 let near=null;
-const nearSt=()=>Math.hypot(px-SHOP.x,pz-SHOP.z)<3.4?SHOP:Math.hypot(px-SELL.x,pz-SELL.z)<3.4?SELL:null;
+const nearSt=()=>Math.hypot(px-SHOP.x,pz-SHOP.z)<3.4?SHOP:Math.hypot(px-SELL.x,pz-SELL.z)<3.4?SELL:Math.hypot(px-BIN.x,pz-BIN.z)<3.4?BIN:null;
 
 // Control
 let dr=null;
@@ -242,7 +281,7 @@ addEventListener('keydown',e=>{const r=e.key.toLowerCase();if(r===' '||AL[r])e.p
 addEventListener('keyup',e=>{const r=e.key.toLowerCase();K[AL[r]||r]=0});
 $('jp').onpointerdown=e=>{e.preventDefault();JQ=1};
 ['fw','bk','lf','rt'].forEach((id,i)=>{const b=$(id),k='wsad'[i];b.onpointerdown=e=>{e.preventDefault();K[k]=1};b.onpointerup=b.onpointerleave=()=>K[k]=0});
-let last=performance.now(),xhv=null,fa=0,fc=0,warm=0,py=0,vy=0,JQ=0,asT=0;
+let last=performance.now(),xhv=null,fa=0,fc=0,warm=0,py=0,vy=0,JQ=0,asT=0,cT=0;
 function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;clock+=dt;
  if(t0&&S==='play'){const s=Math.floor((now-t0)/1000);const tx=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(tx!==$('t').textContent)$('t').textContent=tx}
  if(S==='play'&&G.workers){wt+=dt;if(wt>2.5/(1+.25*G.sk.vel)/(G.cart?1.4:1)){wt=0;if(!t0)t0=now;workerTick();wm.forEach(m=>m.sw=.5)}}
@@ -263,14 +302,15 @@ function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;clock+=dt;
  if(FP&&hold&&now-lastDig>140){lastDig=now;digC()}}
  {const nn=S==='play'?nearSt():null;if(nn!==near){near=nn;
   if(near===SHOP){if(document.pointerLockElement)document.exitPointerLock();$('pan').style.display='flex';panel()}else $('pan').style.display='none';
-  if(near===SELL)asT=1}}
+  if(near===SELL)asT=1;if(near===BIN)cT=1}}
+ if(near===BIN){cT+=dt;if(cT>.5){cT=0;collect()}}
  if(near===SELL){asT+=dt;if(asT>.6){asT=0;if(G.inv.basura+G.inv.material+G.inv.metal>0)sell(false)}}
- RINGS.forEach(r=>r.material.opacity=.35+.25*Math.sin(clock*4));
+ RINGS.forEach(r=>r.material.opacity=.35+.25*Math.sin(clock*4));beltTick(dt);
  me.visible=!(FP&&!TPV);me.position.set(px,py,pz);me.rotation.y=yaw+Math.PI;if(mvg)walk+=dt*9;const sw2=mvg?Math.sin(walk)*.8:0;me.legL.rotation.x=sw2;me.legR.rotation.x=-sw2;me.armL.rotation.x=-sw2*.7;swingT=Math.max(0,swingT-dt);me.armR.rotation.x=swingT>0?-1.4+Math.sin(swingT*20)*.8:sw2*.7;mvg=0;
  {const xv=FP&&S==='play';if(xv!==xhv){xhv=xv;$('xh').style.display=xv?'block':'none'}}
  if(!document.hidden&&++warm>90){fa+=dt;fc++;if(fc>=40){const av=fa/fc;fa=0;fc=0;if(av>.034&&pr>.55){pr=Math.max(.55,pr*.8);ren.setPixelRatio(pr);resize()}}}
  ren.render(scene,cam);requestAnimationFrame(loop)}
 setInterval(()=>{if(!panelBusy&&$('pan').style.display==='flex')panel()},2000);
 resize();build();requestAnimationFrame(loop);
-toast('WASD o flechas mover · Espacio saltar · clic cavar · 🏪 Colócate en la tienda y se abre sola · 💵 Colócate en el puesto verde y vende solo. ¡Busca la aguja plateada!',6500);
+toast('WASD/flechas mover · Espacio saltar · 🏪 Tienda y 💵 Vender: colócate en el círculo · 🚧 Lo que cavan tus trabajadores sale por la cinta: colócate en 📦 RECOGER',7000);
 </script></body></html>
