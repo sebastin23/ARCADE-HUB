@@ -15,8 +15,12 @@ body{position:relative;overflow:hidden;background:#cfe8f5;color:var(--fg);font-f
 b{font-weight:700}
 button{font:inherit;color:var(--fg);background:transparent;border:2px solid var(--bd);border-radius:10px;padding:6px 10px;cursor:pointer}
 button:disabled{opacity:.4;cursor:default}
-#pan{position:absolute;right:8px;left:auto;top:calc(96px + env(safe-area-inset-top,0px));width:310px;max-width:calc(100% - 16px);max-height:55%;overflow:auto;display:none;flex-direction:column;align-items:stretch;gap:6px;touch-action:pan-y}
-#pan h3{margin:6px 0 0;font-size:15px}
+#pan{position:absolute;z-index:6;left:50%;right:auto;top:50%;transform:translate(-50%,-50%);width:min(780px,96vw);max-height:80%;overflow:auto;display:none;flex-direction:row;flex-wrap:wrap;align-items:stretch;align-content:flex-start;gap:8px;padding:12px 14px;touch-action:pan-y}
+#pan>*{flex:1 1 calc(50% - 8px);font-size:16px;padding:12px 14px;text-align:left}
+#pan>h3,#pan>small{flex:1 1 100%;padding:0}
+#pan>h3{font-size:20px;margin:8px 0 0}
+#pan>button[data-a=close]{flex:1 1 100%;text-align:center;font-weight:700}
+@media (max-width:600px){#pan>*{flex-basis:100%}}
 #xh{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;pointer-events:none;border:2px solid #fff;border-radius:50%;mix-blend-mode:difference}
 #pan small{opacity:.8}
 #win{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45)}
@@ -28,7 +32,7 @@ button:disabled{opacity:.4;cursor:default}
 <div class="p" id="top"><span>💰 <b id="m">0</b></span><span>⏱ <b id="t">0:00</b></span><span>🧵 <b id="n">0</b></span><span id="ng"></span><span id="inv"></span><span id="h"></span></div>
 <div class="p" id="pan"></div>
 <div id="toast"></div>
-<div id="xh"></div><div class="p" id="bot"><button id="vw"></button><button id="lf">⬅</button><button id="fw">⬆</button><button id="bk">⬇</button><button id="rt">➡</button><button id="act" style="display:none;font-weight:700"></button><button id="zi">＋</button><button id="zo">－</button><button id="hc"></button><button id="nw">Nuevo pajar</button></div>
+<div id="xh"></div><div class="p" id="bot"><button id="vw"></button><button id="lf">⬅</button><button id="fw">⬆</button><button id="bk">⬇</button><button id="rt">➡</button><button id="jp">⤒ Saltar</button><button id="zi">＋</button><button id="zo">－</button><button id="hc"></button><button id="nw">Nuevo pajar</button></div>
 <div id="win"><div><h2>🪡 ¡La encontraste!</h2><p id="ws"></p><button id="again">Siguiente pajar (New Game+)</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>if(typeof THREE==='undefined')document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
@@ -66,7 +70,7 @@ const hay=new THREE.InstancedMesh(new THREE.CylinderGeometry(.045,.045,1,3,1,tru
 hay.instanceMatrix.setUsage(THREE.DynamicDrawUsage);hay.frustumCulled=false;scene.add(hay);
 const needle=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.75,8),new THREE.MeshLambertMaterial({color:0xf1f5f9,emissive:0x333a44}));scene.add(needle);
 const POS=new Float32Array(MAXN*3);
-const wm=[];function syncW(){while(wm.length<G.workers){const m=new THREE.Mesh(new THREE.BoxGeometry(.5,1.1,.5),new THREE.MeshLambertMaterial({color:0x2563eb}));scene.add(m);wm.push(m)}}
+const wm=[];function syncW(){while(wm.length<G.workers){const m=mkPerson(wm.length);scene.add(m);wm.push(m)}}
 
 const me=new THREE.Group(),LM=c=>new THREE.MeshLambertMaterial({color:c}),LB=(w,h,d,c,x,y,z,p=me)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),LM(c));b.position.set(x,y,z);p.add(b);return b},PV=(x,y)=>{const g=new THREE.Group();g.position.set(x,y,0);me.add(g);return g};
 me.legL=PV(-.15,.8);LB(.22,.8,.24,0x2c4a8a,0,-.4,0,me.legL);me.legR=PV(.15,.8);LB(.22,.8,.24,0x2c4a8a,0,-.4,0,me.legR);
@@ -75,6 +79,20 @@ LB(.07,1.3,.07,0x8b5a2b,0,-.5,.22,me.armR);LB(.42,.05,.3,0x9aa4b2,0,-1.15,.25,me
 const hd=new THREE.Mesh(new THREE.SphereGeometry(.22,14,10),LM(0xf1c9a5));hd.position.y=1.78;me.add(hd);
 const br=new THREE.Mesh(new THREE.CylinderGeometry(.46,.46,.04,16),LM(0xe8c66a));br.position.y=1.95;me.add(br);const cr=new THREE.Mesh(new THREE.CylinderGeometry(.22,.24,.2,14),LM(0xe8c66a));cr.position.y=2.04;me.add(cr);
 me.position.set(0,0,9);scene.add(me);
+
+function mkPerson(i){const g=new THREE.Group(),sk=[0xf1c9a5,0xe0ac82,0xc68642,0xf8d9c0][i%4],sh=[0x7c3aed,0x0ea5e9,0xf43f5e,0x10b981,0xf59e0b,0xec4899,0x6366f1,0x14b8a6][i%8],pn=[0x334155,0x1e3a5f,0x4b5563,0x3b2f2f][i%4],hr=[0x2b1d12,0x6b4423,0xd9b44a,0x1f1f1f,0xb5532a][i%5];
+ const B=(w,h,d,c,x,y,z,p=g)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),LM(c));b.position.set(x,y,z);p.add(b);return b},P=(x,y)=>{const q=new THREE.Group();q.position.set(x,y,0);g.add(q);return q};
+ g.legL=P(-.14,.85);B(.2,.75,.22,pn,0,-.38,0,g.legL);B(.22,.12,.32,0x2a2a2a,0,-.8,.05,g.legL);
+ g.legR=P(.14,.85);B(.2,.75,.22,pn,0,-.38,0,g.legR);B(.22,.12,.32,0x2a2a2a,0,-.8,.05,g.legR);
+ B(.5,.62,.3,sh,0,1.18,0);B(.52,.08,.32,0x3b2f2f,0,.88,0);B(.56,.14,.32,sh,0,1.5,0);B(.1,.1,.1,sk,0,1.6,0);
+ g.armL=P(-.34,1.46);B(.15,.55,.17,sh,0,-.27,0,g.armL);B(.13,.13,.15,sk,0,-.6,0,g.armL);
+ g.armR=P(.34,1.46);B(.15,.55,.17,sh,0,-.27,0,g.armR);B(.13,.13,.15,sk,0,-.6,0,g.armR);B(.05,1.1,.05,0x8b5a2b,0,-.5,.18,g.armR);B(.3,.04,.22,0x9aa4b2,0,-1.07,.2,g.armR);
+ const hd=new THREE.Mesh(new THREE.SphereGeometry(.2,14,10),LM(sk));hd.position.y=1.8;g.add(hd);
+ const hh=new THREE.Mesh(new THREE.SphereGeometry(.215,14,10,0,Math.PI*2,0,Math.PI*.55),LM(hr));hh.position.y=1.82;hh.rotation.x=-.25;g.add(hh);B(.34,.26,.1,hr,0,1.74,-.17);
+ B(.04,.05,.03,0x111111,-.07,1.82,.19);B(.04,.05,.03,0x111111,.07,1.82,.19);B(.08,.02,.03,0xb5675a,0,1.72,.19);
+ if(i%3===0){const br=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.03,16),LM(0xe8c66a));br.position.y=1.98;g.add(br);const cr=new THREE.Mesh(new THREE.CylinderGeometry(.2,.22,.16,14),LM(0xe8c66a));cr.position.y=2.06;g.add(cr)}
+ const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,8,256,48);x.fillStyle='#fff';x.font='bold 34px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('femboy'+(i+1),128,33);
+ const lb=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false,fog:false}));lb.scale.set(1.9,.48,1);lb.position.y=2.55;lb.renderOrder=10;g.add(lb);g.sw=0;return g}
 (function(){const B=(g,c,x,y,z)=>{const m=new THREE.Mesh(g,LM(c));m.position.set(x,y,z);scene.add(m);return m};
 B(new THREE.CylinderGeometry(15,15,.42,48),0xb59b5a,0,-.2,0);
 for(let i=0;i<16;i++){const a=i*.83+.3,r=rnd(26,50),x=Math.cos(a)*r,z=Math.sin(a)*r,h=rnd(3.5,5.5);B(new THREE.CylinderGeometry(.25,.35,2,6),0x6b4423,x,1,z);B(new THREE.ConeGeometry(rnd(1.6,2.5),h,8),0x2f6b34,x,1.7+h/2,z)}
@@ -194,9 +212,6 @@ $('pan').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b
 $('pan').addEventListener('pointerdown',()=>panelBusy=true);addEventListener('pointerup',()=>setTimeout(()=>panelBusy=false,50));
 let near=null;
 const nearSt=()=>Math.hypot(px-SHOP.x,pz-SHOP.z)<3.4?SHOP:Math.hypot(px-SELL.x,pz-SELL.z)<3.4?SELL:null;
-function interact(){if(!near)return;if(document.pointerLockElement)document.exitPointerLock();
- if(near===SHOP){const p=$('pan');p.style.display=p.style.display==='flex'?'none':'flex';if(p.style.display==='flex')panel()}else sell(false)}
-$('act').onclick=interact;
 
 // Control
 let dr=null;
@@ -222,33 +237,40 @@ function digC(){dig(0,0)}
 function vw(){$('vw').textContent=FP?(TPV?'🧍 3ª persona':'👁 1ª persona'):'🔭 Órbita'}
 $('vw').onclick=()=>{if(FP&&TPV)TPV=false;else if(FP)FP=false;else{FP=true;TPV=true}if(!FP&&document.pointerLockElement)document.exitPointerLock();vw()};vw();
 document.addEventListener('mousemove',e=>{if(FP&&document.pointerLockElement===C){yaw-=e.movementX*.0025;pitch=Math.max(-1.2,Math.min(1.2,pitch-e.movementY*.0025))}});
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();K[k]=1;if(k==='e')interact()});
-addEventListener('keyup',e=>K[e.key.toLowerCase()]=0);
+const AL={arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'};
+addEventListener('keydown',e=>{const r=e.key.toLowerCase();if(r===' '||AL[r])e.preventDefault();K[AL[r]||r]=1});
+addEventListener('keyup',e=>{const r=e.key.toLowerCase();K[AL[r]||r]=0});
+$('jp').onpointerdown=e=>{e.preventDefault();JQ=1};
 ['fw','bk','lf','rt'].forEach((id,i)=>{const b=$(id),k='wsad'[i];b.onpointerdown=e=>{e.preventDefault();K[k]=1};b.onpointerup=b.onpointerleave=()=>K[k]=0});
-let last=performance.now(),xhv=null,fa=0,fc=0,warm=0;
+let last=performance.now(),xhv=null,fa=0,fc=0,warm=0,py=0,vy=0,JQ=0,asT=0;
 function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;clock+=dt;
  if(t0&&S==='play'){const s=Math.floor((now-t0)/1000);const tx=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(tx!==$('t').textContent)$('t').textContent=tx}
- if(S==='play'&&G.workers){wt+=dt;if(wt>2.5/(1+.25*G.sk.vel)/(G.cart?1.4:1)){wt=0;if(!t0)t0=now;workerTick()}}
+ if(S==='play'&&G.workers){wt+=dt;if(wt>2.5/(1+.25*G.sk.vel)/(G.cart?1.4:1)){wt=0;if(!t0)t0=now;workerTick();wm.forEach(m=>m.sw=.5)}}
  if(G.sorter){sw+=dt;if(sw>1){sw=0;sort()}}
  if(G.cart){if(!cartM)mkCart();const a=-clock*.25;cartM.position.set(Math.cos(a)*10.5,0,Math.sin(a)*10.5);cartM.rotation.y=Math.PI/2-a}
  if(S==='won')needle.scale.setScalar(1+Math.sin(now/150)*.15);
  const ph2=Math.sin(clock/120*6.283)*.5+.5,L=.3+.7*ph2;
  SKY.copy(NIGHT).lerp(DAY,ph2);scene.fog.color.copy(SKY);amb.intensity=.35+.5*ph2;dl.intensity=.15+.6*ph2;
- wm.forEach((m,i)=>{const a=i/Math.max(1,wm.length)*6.283+clock*.05;m.position.set(Math.cos(a)*8,.55+Math.abs(Math.sin(clock*3+i))*.1,Math.sin(a)*8)});
+ wm.forEach((m,i)=>{const a=i/Math.max(1,wm.length)*6.283+clock*.12,ph=clock*6+i*1.7,w2=Math.sin(ph)*.6;m.position.set(Math.cos(a)*8,Math.abs(Math.sin(ph))*.04,Math.sin(a)*8);m.rotation.y=Math.atan2(-Math.sin(a),Math.cos(a));
+  m.legL.rotation.x=w2;m.legR.rotation.x=-w2;m.armL.rotation.x=-w2*.7;m.sw=Math.max(0,m.sw-dt);m.armR.rotation.x=m.sw>0?-1.4+Math.sin(m.sw*20)*.8:w2*.7});
  if(C.clientWidth!==RW||C.clientHeight!==RH)resize();tgt.lerp(tgtGoal,.08);const w=(C.clientWidth/C.clientHeight)||1,k=Math.max(1,1.4/w);
  cam.position.set(tgt.x+dist*k*Math.sin(ph)*Math.cos(th),tgt.y+dist*k*Math.cos(ph),tgt.z+dist*k*Math.sin(ph)*Math.sin(th));cam.lookAt(tgt);
+ if(S==='play'){if((K[' ']||JQ)&&py<=.001)vy=6.8;JQ=0;vy-=20*dt;py+=vy*dt;if(py<0){py=0;vy=0}}
  if(S==='play'){const f=(K.w?1:0)-(K.s?1:0),rr=(K.d?1:0)-(K.a?1:0),sp=(G.cart?7:4.5)*dt;
  px+=(-Math.sin(yaw)*f+Math.cos(yaw)*rr)*sp;pz+=(-Math.cos(yaw)*f-Math.sin(yaw)*rr)*sp;
  const d=Math.hypot(px,pz)||1,c=Math.max(6.4,Math.min(13,d));px=px/d*c;pz=pz/d*c;
- mvg=(f||rr)?1:0;if(!FP){}else if(TPV){const sy=Math.sin(yaw),cy=Math.cos(yaw);cam.position.set(px+sy*4.6,Math.max(.6,2.7-pitch*3),pz+cy*4.6);cam.lookAt(px-sy*6,1.3+pitch*5,pz-cy*6)}else{cam.position.set(px,1.7,pz);cam.rotation.order='YXZ';cam.rotation.set(pitch,yaw,0)}
+ mvg=(f||rr)?1:0;if(!FP){}else if(TPV){const sy=Math.sin(yaw),cy=Math.cos(yaw);cam.position.set(px+sy*4.6,Math.max(.6,2.7-pitch*3)+py,pz+cy*4.6);cam.lookAt(px-sy*6,1.3+pitch*5+py*.5,pz-cy*6)}else{cam.position.set(px,1.7+py,pz);cam.rotation.order='YXZ';cam.rotation.set(pitch,yaw,0)}
  if(FP&&hold&&now-lastDig>140){lastDig=now;digC()}}
- {const nn=S==='play'?nearSt():null;if(nn!==near){near=nn;const a=$('act');if(near){a.style.display='';a.textContent=near===SHOP?'🏪 Abrir tienda (E)':'💵 Vender (E)'}else{a.style.display='none';$('pan').style.display='none'}}}
+ {const nn=S==='play'?nearSt():null;if(nn!==near){near=nn;
+  if(near===SHOP){if(document.pointerLockElement)document.exitPointerLock();$('pan').style.display='flex';panel()}else $('pan').style.display='none';
+  if(near===SELL)asT=1}}
+ if(near===SELL){asT+=dt;if(asT>.6){asT=0;if(G.inv.basura+G.inv.material+G.inv.metal>0)sell(false)}}
  RINGS.forEach(r=>r.material.opacity=.35+.25*Math.sin(clock*4));
- me.visible=!(FP&&!TPV);me.position.set(px,0,pz);me.rotation.y=yaw+Math.PI;if(mvg)walk+=dt*9;const sw2=mvg?Math.sin(walk)*.8:0;me.legL.rotation.x=sw2;me.legR.rotation.x=-sw2;me.armL.rotation.x=-sw2*.7;swingT=Math.max(0,swingT-dt);me.armR.rotation.x=swingT>0?-1.4+Math.sin(swingT*20)*.8:sw2*.7;mvg=0;
+ me.visible=!(FP&&!TPV);me.position.set(px,py,pz);me.rotation.y=yaw+Math.PI;if(mvg)walk+=dt*9;const sw2=mvg?Math.sin(walk)*.8:0;me.legL.rotation.x=sw2;me.legR.rotation.x=-sw2;me.armL.rotation.x=-sw2*.7;swingT=Math.max(0,swingT-dt);me.armR.rotation.x=swingT>0?-1.4+Math.sin(swingT*20)*.8:sw2*.7;mvg=0;
  {const xv=FP&&S==='play';if(xv!==xhv){xhv=xv;$('xh').style.display=xv?'block':'none'}}
  if(!document.hidden&&++warm>90){fa+=dt;fc++;if(fc>=40){const av=fa/fc;fa=0;fc=0;if(av>.034&&pr>.55){pr=Math.max(.55,pr*.8);ren.setPixelRatio(pr);resize()}}}
  ren.render(scene,cam);requestAnimationFrame(loop)}
 setInterval(()=>{if(!panelBusy&&$('pan').style.display==='flex')panel()},2000);
 resize();build();requestAnimationFrame(loop);
-toast('WASD mover · clic cavar · Camina hasta la 🏪 TIENDA (izquierda) o el 💵 puesto de VENTA (derecha) y pulsa E. ¡Busca la aguja plateada!',6000);
+toast('WASD o flechas mover · Espacio saltar · clic cavar · 🏪 Colócate en la tienda y se abre sola · 💵 Colócate en el puesto verde y vende solo. ¡Busca la aguja plateada!',6500);
 </script></body></html>
