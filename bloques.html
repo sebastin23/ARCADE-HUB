@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bloques</title>
+<style>
+:root{--bg:#e9f1ff;--ink:#14213d;--panel:#fff;--board:#0f1b3a;--btn:#3a86ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1020;--ink:#e6ecff;--panel:#18213f}}
+:root[data-theme="dark"]{--bg:#0b1020;--ink:#e6ecff;--panel:#18213f}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",Verdana,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;touch-action:none;user-select:none}
+#wrap{display:flex;gap:12px;align-items:flex-start}
+#b{height:min(calc(100dvh - 230px),110vw,640px);aspect-ratio:1/2;background:var(--board);border-radius:10px;box-shadow:0 6px 20px #0004}
+#side{display:flex;flex-direction:column;gap:8px;min-width:84px}
+.box{background:var(--panel);border-radius:10px;padding:8px 10px;text-align:center}
+.box small{display:block;opacity:.7;font-size:.75rem}
+.box b{font-size:1.4rem}
+#n{width:70px;height:70px;background:var(--board);border-radius:8px}
+#pad{display:flex;gap:8px}
+#pad button{width:56px;height:56px;font-size:1.5rem;border-radius:14px;border:0;background:var(--btn);color:#fff;box-shadow:0 4px 0 #1b4fb0;touch-action:none}
+#pad button:active{transform:translateY(3px);box-shadow:0 1px 0 #1b4fb0}
+#ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;background:#0008;color:#fff}
+#ov[hidden]{display:none}
+#ov h1{margin:0}
+#ov p{margin:0;max-width:30ch;opacity:.85}
+#go{font:inherit;font-size:1.2rem;padding:12px 30px;border-radius:999px;border:0;background:var(--btn);color:#fff;cursor:pointer}
+button:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="b" width="300" height="600"></canvas>
+  <div id="side">
+    <div class="box"><small>Siguiente</small><canvas id="n" width="70" height="70"></canvas></div>
+    <div class="box"><small>Puntos</small><b id="sc">0</b></div>
+    <div class="box"><small>Líneas</small><b id="li">0</b></div>
+    <div class="box"><small>Nivel</small><b id="lv">1</b></div>
+    <div class="box"><small>Récord</small><b id="bs">0</b></div>
+  </div>
+</div>
+<div id="pad">
+  <button data-a="rot" aria-label="Girar">⟳</button>
+  <button data-a="left" aria-label="Izquierda">◀</button>
+  <button data-a="down" aria-label="Bajar">▼</button>
+  <button data-a="right" aria-label="Derecha">▶</button>
+  <button data-a="drop" aria-label="Caída rápida">⤓</button>
+</div>
+<div id="ov"><h1>🧱 Bloques</h1><p>Completa filas para borrarlas. Flechas para mover, ↑ girar, Espacio caída rápida, P pausa.</p><button id="go">Jugar</button></div>
+<script>
+const $=id=>document.getElementById(id),C=10,R=20,S=30;
+const bx=$('b').getContext('2d'),nx=$('n').getContext('2d');
+const SH={I:[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],O:[[1,1],[1,1]],T:[[0,1,0],[1,1,1],[0,0,0]],S:[[0,1,1],[1,1,0],[0,0,0]],Z:[[1,1,0],[0,1,1],[0,0,0]],J:[[1,0,0],[1,1,1],[0,0,0]],L:[[0,0,1],[1,1,1],[0,0,0]]};
+const COL={I:'#4cc9f0',O:'#ffd166',T:'#b388eb',S:'#80ed99',Z:'#ff595e',J:'#4895ef',L:'#ff9f1c'};
+let grid,cur,nxt,score,lines,level,best=0,running=false,paused=false,last=0,acc=0,bag=[];
+function rnd(){if(!bag.length)bag=Object.keys(SH).sort(()=>Math.random()-.5);return bag.pop()}
+function mk(k){const m=SH[k].map(r=>r.slice());return{k,m,x:((C-m.length)/2)|0,y:k==='I'?-1:0}}
+function hit(m,px,py){for(let y=0;y<m.length;y++)for(let x=0;x<m.length;x++)if(m[y][x]){const gx=px+x,gy=py+y;if(gx<0||gx>=C||gy>=R||(gy>=0&&grid[gy][gx]))return true}return false}
+function spawn(){cur=nxt||mk(rnd());nxt=mk(rnd());if(hit(cur.m,cur.x,cur.y))over();drawNext()}
+function start(){grid=Array.from({length:R},()=>Array(C).fill(null));score=0;lines=0;level=1;bag=[];nxt=null;acc=0;running=true;paused=false;spawn();ui();$('ov').hidden=true}
+function ui(){$('sc').textContent=score;$('li').textContent=lines;$('lv').textContent=level;$('bs').textContent=best}
+function over(){running=false;const rec=score>best;best=Math.max(best,score);ui();const o=$('ov');o.querySelector('h1').textContent='Fin: '+score+' puntos';o.querySelector('p').textContent=lines+' líneas · nivel '+level+(rec?' · ¡récord!':'');$('go').textContent='Otra vez';o.hidden=false}
+function move(dx){if(!running||paused)return;if(!hit(cur.m,cur.x+dx,cur.y))cur.x+=dx}
+function rot(){if(!running||paused||cur.k==='O')return;const n=cur.m.length,m=cur.m.map(r=>r.slice());
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)m[x][n-1-y]=cur.m[y][x];
+  for(const k of[0,-1,1,-2,2])if(!hit(m,cur.x+k,cur.y)){cur.m=m;cur.x+=k;return}}
+function lock(){
+  cur.m.forEach((r,y)=>r.forEach((v,x)=>{if(v&&cur.y+y>=0)grid[cur.y+y][cur.x+x]=cur.k}));
+  let n=0;for(let y=R-1;y>=0;y--)if(grid[y].every(v=>v)){grid.splice(y,1);grid.unshift(Array(C).fill(null));n++;y++}
+  if(n){score+=[0,100,300,500,800][n]*level;lines+=n;level=1+((lines/10)|0)}
+  ui();spawn();
+}
+function down(soft){if(!running||paused)return;if(!hit(cur.m,cur.x,cur.y+1)){cur.y++;if(soft)score++}else lock();ui()}
+function drop(){if(!running||paused)return;let d=0;while(!hit(cur.m,cur.x,cur.y+1)){cur.y++;d++}score+=d*2;lock()}
+function cell(g,x,y,k,s,a){g.globalAlpha=a||1;g.fillStyle=COL[k];g.fillRect(x*s+1,y*s+1,s-2,s-2);g.fillStyle='#fff3';g.fillRect(x*s+1,y*s+1,s-2,4);g.globalAlpha=1}
+function drawNext(){nx.clearRect(0,0,70,70);const m=nxt.m,s=16,o=(70-m.length*s)/2;nx.save();nx.translate(o,o);m.forEach((r,y)=>r.forEach((v,x)=>v&&cell(nx,x,y,nxt.k,s)));nx.restore()}
+function draw(){
+  bx.clearRect(0,0,300,600);bx.strokeStyle='#ffffff10';
+  for(let i=1;i<C;i++){bx.beginPath();bx.moveTo(i*S,0);bx.lineTo(i*S,600);bx.stroke()}
+  for(let i=1;i<R;i++){bx.beginPath();bx.moveTo(0,i*S);bx.lineTo(300,i*S);bx.stroke()}
+  if(!grid)return;
+  grid.forEach((r,y)=>r.forEach((k,x)=>k&&cell(bx,x,y,k,S)));
+  if(running){let gy=cur.y;while(!hit(cur.m,cur.x,gy+1))gy++;
+    cur.m.forEach((r,y)=>r.forEach((v,x)=>v&&cell(bx,cur.x+x,gy+y,cur.k,S,.25)));
+    cur.m.forEach((r,y)=>r.forEach((v,x)=>v&&cell(bx,cur.x+x,cur.y+y,cur.k,S)))}
+}
+function frame(t){
+  const dt=t-last;last=t;
+  if(running&&!paused){acc+=dt;const iv=Math.max(80,800-(level-1)*70);while(acc>iv){acc-=iv;down(false)}}
+  draw();requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+$('go').onclick=start;
+addEventListener('keydown',e=>{
+  const k=e.code;
+  if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Space'].includes(k))e.preventDefault();
+  if(!running){if(k==='Space'||k==='Enter')start();return}
+  if(k==='KeyP'){paused=!paused;return}
+  if(k==='ArrowLeft')move(-1);else if(k==='ArrowRight')move(1);else if(k==='ArrowDown')down(true);else if(k==='ArrowUp')rot();else if(k==='Space')drop();
+});
+const act={left:()=>move(-1),right:()=>move(1),down:()=>down(true),rot:rot,drop:drop};
+document.querySelectorAll('#pad button').forEach(b=>{
+  let t1,t2;const a=act[b.dataset.a],rep=['left','right','down'].includes(b.dataset.a);
+  b.addEventListener('pointerdown',e=>{e.preventDefault();a();if(rep){t1=setTimeout(()=>{t2=setInterval(a,75)},200)}});
+  const stop=()=>{clearTimeout(t1);clearInterval(t2)};
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));
+});
+draw();
+</script>
+</body>
+</html>

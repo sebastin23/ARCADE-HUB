@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Corta Frutas</title>
+<style>
+:root{--bg1:#2b1b4d;--bg2:#5b2a6e;--ink:#fff4e0;--btn:#ff4f7b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#1a1030;--bg2:#3a1a52}}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(var(--bg1),var(--bg2));color:var(--ink);font-family:"Trebuchet MS",Verdana,sans-serif;overflow:hidden;touch-action:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;cursor:crosshair}
+#hud{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;display:flex;justify-content:space-between;padding:14px 18px;font-size:1.5rem;pointer-events:none}
+#ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;background:#0006}
+#ov[hidden]{display:none}
+#ov h1{margin:0;font-size:2.2rem}
+#ov p{margin:0;max-width:30ch;opacity:.85}
+button{font:inherit;font-size:1.2rem;padding:12px 30px;border-radius:999px;border:0;background:var(--btn);color:#fff;cursor:pointer;box-shadow:0 4px 0 #a0224a}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"><span id="sc">0</span><span id="lv">❤️❤️❤️</span></div>
+<div id="ov"><h1>🍉 Corta Frutas</h1><p>Desliza el dedo (o el ratón) para cortar las frutas. ¡Cuidado con las bombas! Si se te caen 3 frutas, pierdes.</p><button id="go">Jugar</button></div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+let W,H;function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',size);size();
+const $=id=>document.getElementById(id);
+const FR=['🍉','🍊','🍎','🍋','🍇','🍓','🍍'];
+let items=[],halves=[],trail=[],texts=[],score=0,lives=3,best=0,running=false,spawnT=0,t0=0,ptr=null,streak=0;
+function start(){items=[];halves=[];texts=[];score=0;lives=3;running=true;spawnT=0;upd();$('ov').hidden=true}
+function upd(){$('sc').textContent=score;$('lv').textContent='❤️'.repeat(Math.max(lives,0))+'🖤'.repeat(3-Math.max(lives,0))}
+function launch(){
+  const bomb=Math.random()<Math.min(.12+score/400,.25),r=Math.max(28,Math.min(W,H)*.06);
+  const tx=W*(.2+Math.random()*.6),x0=W*(.15+Math.random()*.7);
+  const vy=-(H*(1.05+Math.random()*.25)),g=H*1.45,t=-vy*2/g;
+  items.push({x:x0,y:H+r,vx:(tx-x0)/t,vy,g,r,e:bomb?'💣':FR[Math.random()*FR.length|0],bomb,rot:0,vr:(Math.random()-.5)*6,seen:false});
+}
+function seg(ax,ay,bx,by,cx,cy,r){
+  const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy||1;
+  let t=((cx-ax)*dx+(cy-ay)*dy)/l;t=Math.max(0,Math.min(1,t));
+  return Math.hypot(ax+t*dx-cx,ay+t*dy-cy)<r;
+}
+function slice(a,b){
+  let n=0;
+  for(const it of items){
+    if(it.cut)continue;
+    if(seg(a.x,a.y,b.x,b.y,it.x,it.y,it.r)){
+      it.cut=true;
+      if(it.bomb){boom(it);return}
+      n++;score++;
+      const ang=Math.atan2(b.y-a.y,b.x-a.x);
+      for(const s of[-1,1])halves.push({x:it.x,y:it.y,vx:it.vx*.4+s*120*Math.cos(ang+1.57),vy:it.vy*.3+s*120*Math.sin(ang+1.57),r:it.r,e:it.e,side:s,rot:it.rot,vr:s*4,life:1});
+    }
+  }
+  if(n>=2){score+=n;texts.push({x:b.x,y:b.y,s:'¡x'+n+'!',t:1})}
+  if(n)upd();
+}
+function boom(it){
+  running=false;texts.push({x:it.x,y:it.y,s:'💥',t:1,big:1});
+  setTimeout(finish,700);
+}
+function finish(){
+  best=Math.max(best,score);
+  const o=$('ov');o.querySelector('h1').textContent=score>=best&&score>0?'🏆 ¡Récord: '+score+'!':'Puntos: '+score;
+  o.querySelector('p').textContent='Mejor puntuación: '+best+'.';$('go').textContent='Otra vez';o.hidden=false;
+}
+$('go').onclick=start;
+function pos(e){return{x:e.clientX,y:e.clientY,t:performance.now()}}
+c.addEventListener('pointerdown',e=>{ptr=pos(e);trail=[ptr]});
+c.addEventListener('pointermove',e=>{if(!ptr)return;const p=pos(e);trail.push(p);if(running)slice(ptr,p);ptr=p});
+addEventListener('pointerup',()=>{ptr=null});
+function frame(t){
+  const dt=Math.min((t-t0)/1000||0,.05);t0=t;
+  x.clearRect(0,0,W,H);
+  if(running){
+    spawnT-=dt;
+    if(spawnT<=0){const n=1+(Math.random()<.35?1:0)+(score>30&&Math.random()<.3?1:0);for(let i=0;i<n;i++)launch();spawnT=Math.max(.5,1.2-score/120)}
+  }
+  x.textAlign='center';x.textBaseline='middle';
+  for(let i=items.length-1;i>=0;i--){const it=items[i];
+    it.vy+=it.g*dt;it.x+=it.vx*dt;it.y+=it.vy*dt;it.rot+=it.vr*dt;
+    if(it.y<H)it.seen=true;
+    if(it.cut||(it.seen&&it.y>H+it.r&&it.vy>0)){
+      if(!it.cut&&!it.bomb&&running){lives--;upd();if(lives<=0){running=false;finish()}}
+      items.splice(i,1);continue}
+    x.save();x.translate(it.x,it.y);x.rotate(it.rot);x.font=(it.r*2)+'px serif';x.fillText(it.e,0,0);x.restore();
+  }
+  for(let i=halves.length-1;i>=0;i--){const h=halves[i];
+    h.vy+=H*1.6*dt;h.x+=h.vx*dt;h.y+=h.vy*dt;h.rot+=h.vr*dt;h.life-=dt*.8;
+    if(h.y>H+80||h.life<=0){halves.splice(i,1);continue}
+    x.save();x.translate(h.x,h.y);x.rotate(h.rot);x.beginPath();
+    if(h.side<0)x.rect(-h.r*1.2,-h.r*1.2,h.r*1.2,h.r*2.4);else x.rect(0,-h.r*1.2,h.r*1.2,h.r*2.4);
+    x.clip();x.font=(h.r*2)+'px serif';x.fillText(h.e,0,0);x.restore();
+  }
+  for(let i=texts.length-1;i>=0;i--){const q=texts[i];q.t-=dt*1.2;if(q.t<=0){texts.splice(i,1);continue}
+    x.globalAlpha=q.t;x.fillStyle='#ffe27a';x.font=(q.big?90:34)+'px "Trebuchet MS",sans-serif';x.fillText(q.s,q.x,q.y-(1-q.t)*40);x.globalAlpha=1}
+  const now=performance.now();trail=trail.filter(p=>now-p.t<180);
+  if(trail.length>1){x.lineCap='round';
+    for(let i=1;i<trail.length;i++){const a=1-(now-trail[i].t)/180;x.strokeStyle='rgba(255,255,255,'+a+')';x.lineWidth=10*a;x.beginPath();x.moveTo(trail[i-1].x,trail[i-1].y);x.lineTo(trail[i].x,trail[i].y);x.stroke()}}
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
