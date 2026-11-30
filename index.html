@@ -107,7 +107,9 @@ const EXTRA=[
 {id:'1v1-temu',name:'1VS1 LOL · Temu Edition',emoji:'🔫',colors:['#fb7701','#7a1f00'],tags:['Acción','3D'],badge:'NUEVO',desc:'Duelo 1 contra 1 contra Bot-Temu: dispara y construye paredes, rampas y suelos. Primero a 5 kills.',controls:'WASD mover · Espacio saltar · Ratón apuntar · Clic disparar · Q pared · E rampa · F suelo · 1/2 arma (móvil: joystick y botones)'},
 {id:'luciernagas',name:'Luciérnagas',emoji:'✨',colors:['#12353a','#0b1d2a'],tags:['Arcade','Casual'],badge:'NUEVO',desc:'Atrapa todas las luciérnagas que puedas en 30 segundos antes de que acabe la noche.',controls:'Clic o toque sobre las luciérnagas'},
 {id:'campanitas',name:'Campanitas',emoji:'🔔',colors:['#7a5cff','#ff7ab8'],tags:['Música','Casual'],badge:'NUEVO',desc:'Secuenciador musical: crea melodías tocando casillas, siempre suenan bien.',controls:'Clic o toque en las casillas · Reproducir / Al azar / Borrar'},
-{id:'tortitas',name:'Torre de Tortitas',emoji:'🥞',colors:['#f2b45c','#dd9437'],tags:['Arcade','Casual'],badge:'NUEVO',desc:'Apila tortitas lo más alto que puedas: lo que sobresale se cae. ¡Clava la posición para ganar combos!',controls:'Clic, toque o Espacio para soltar la tortita'}];
+{id:'tortitas',name:'Torre de Tortitas',emoji:'🥞',colors:['#f2b45c','#dd9437'],tags:['Arcade','Casual'],badge:'NUEVO',desc:'Apila tortitas lo más alto que puedas: lo que sobresale se cae. ¡Clava la posición para ganar combos!',controls:'Clic, toque o Espacio para soltar la tortita'},
+{id:'cortafrutas',name:'Corta Frutas',emoji:'🍉',colors:['#ff4f7b','#5b2a6e'],tags:['Arcade','Casual'],badge:'NUEVO',desc:'Desliza para cortar frutas voladoras, encadena combos y esquiva las bombas.',controls:'Desliza el dedo o el ratón sobre las frutas'},
+{id:'bloques',name:'Bloques',emoji:'🧱',colors:['#3a86ff','#0f1b3a'],tags:['Puzzle','Clásico'],badge:'NUEVO',desc:'El clásico de piezas que caen: completa filas, sube de nivel y bate tu récord.',controls:'← → mover · ↑ girar · ↓ bajar · Espacio caída rápida · P pausa (móvil: botones)'}];
 const BASE=window.GAMES||[];
 const G=[...BASE,...EXTRA.filter(x=>!BASE.some(g=>g.id===x.id))];
 const KEY='arcadehub.v1';
