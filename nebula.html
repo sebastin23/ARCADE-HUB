@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NEBULA</title>
+<style>
+  :root { color-scheme: dark; --bg:#0b0b14; --fg:#f2f2ff; --accent:#7c5cff; }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) { --bg:#f4f3ff; --fg:#1a1a2e; --accent:#6a4cff; color-scheme: light; }
+  }
+  html, body { height:100%; margin:0; }
+  body { background:var(--bg); color:var(--fg); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; overflow:hidden; }
+  canvas { position:fixed; inset:0; width:100%; height:100%; }
+  .ui { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none; text-align:center; padding:1rem; }
+  h1 { font-size:clamp(2rem,8vw,5rem); margin:0; letter-spacing:.05em; font-weight:800; }
+  p { opacity:.7; margin:.5rem 0 0; }
+  .intro { transition:opacity 1.5s ease, transform 1.5s ease; }
+  .intro.hide { opacity:0; transform:translateY(-10px); }
+  .brand { position:fixed; top:calc(1rem + env(safe-area-inset-top, 0px)); left:1.2rem; font-weight:800; letter-spacing:.3em; font-size:.9rem; opacity:.8; }
+  button { pointer-events:auto; margin-top:1.5rem; background:var(--accent); color:#fff; border:0; padding:.7rem 1.4rem; border-radius:999px; font-size:1rem; cursor:pointer; }
+  button:active { transform:scale(.96); }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="brand">NEBULA</div>
+<div class="ui">
+  <div class="intro" id="intro">
+    <h1>Hola ✨</h1>
+    <p>Mueve el ratón o toca la pantalla</p>
+  </div>
+  <button id="b">Cambiar colores</button>
+</div>
+<script>
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+let W, H, hue = 260, mouse = {x:null, y:null};
+const P = [];
+function resize(){ W = c.width = innerWidth; H = c.height = innerHeight; }
+addEventListener('resize', resize); resize();
+for (let i = 0; i < 110; i++) P.push({x:Math.random()*W, y:Math.random()*H, vx:(Math.random()-.5)*.8, vy:(Math.random()-.5)*.8, r:Math.random()*2+1});
+function move(e){ const t = e.touches ? e.touches[0] : e; mouse.x = t.clientX; mouse.y = t.clientY; }
+addEventListener('mousemove', move);
+addEventListener('touchmove', move, {passive:true});
+addEventListener('mouseleave', () => mouse.x = null);
+document.getElementById('b').onclick = () => hue = Math.random()*360;
+function loop(){
+  ctx.clearRect(0,0,W,H);
+  for (const p of P){
+    if (mouse.x !== null){
+      const dx = mouse.x - p.x, dy = mouse.y - p.y, d = Math.hypot(dx,dy);
+      if (d < 150){ p.vx += dx/d*.05; p.vy += dy/d*.05; }
+    }
+    p.vx *= .99; p.vy *= .99;
+    p.x += p.vx; p.y += p.vy;
+    if (p.x<0||p.x>W) p.vx *= -1;
+    if (p.y<0||p.y>H) p.vy *= -1;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle = `hsl(${hue},80%,65%)`; ctx.fill();
+  }
+  for (let i=0;i<P.length;i++) for (let j=i+1;j<P.length;j++){
+    const d = Math.hypot(P[i].x-P[j].x, P[i].y-P[j].y);
+    if (d < 110){
+      ctx.strokeStyle = `hsla(${hue},80%,65%,${1-d/110})`;
+      ctx.beginPath(); ctx.moveTo(P[i].x,P[i].y); ctx.lineTo(P[j].x,P[j].y); ctx.stroke();
+    }
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+setTimeout(() => document.getElementById('intro').classList.add('hide'), 4000);
+</script>
+</body>
+</html>
