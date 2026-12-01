@@ -7,20 +7,22 @@
 <style>
   html, body { height:100%; margin:0; background:#06101f; overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
   body { display:flex; align-items:center; justify-content:center; }
-  canvas { border-radius:14px; background:#0a1a33; box-shadow:0 0 30px #3aa0ff44, 0 0 0 2px #3aa0ff88; cursor:none; }
+  canvas { display:block; background:#0a1a33; cursor:none; }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <script>
-const W = 480, H = 640;
+const H = 640;
+let W = 480;
 const c = document.getElementById('c'), ctx = c.getContext('2d');
 let scale = 1;
 function resize() {
-  scale = Math.min((innerWidth - 16) / W, (innerHeight - 16) / H);
+  scale = innerHeight / H;
+  W = innerWidth / scale;
   const d = devicePixelRatio || 1;
-  c.style.width = W * scale + 'px'; c.style.height = H * scale + 'px';
-  c.width = W * scale * d; c.height = H * scale * d;
+  c.style.width = innerWidth + 'px'; c.style.height = innerHeight + 'px';
+  c.width = innerWidth * d; c.height = innerHeight * d;
   ctx.setTransform(scale * d, 0, 0, scale * d, 0, 0);
 }
 addEventListener('resize', resize); resize();
@@ -33,7 +35,7 @@ try { best = +localStorage.getItem('rompe.best') || 0; } catch (e) {}
 function speed() { return 5.2 + level * 0.5; }
 function buildLevel() {
   bricks = [];
-  const rows = Math.min(3 + level, 8), cols = 8, bw = (W - 40) / cols, bh = 22;
+  const rows = Math.min(3 + level, 8), cols = Math.max(6, Math.min(14, Math.floor((W - 40) / 60))), bw = (W - 40) / cols, bh = 22;
   for (let r = 0; r < rows; r++) for (let i = 0; i < cols; i++) {
     bricks.push({x:20 + i * bw + 2, y:80 + r * (bh + 4), w:bw - 4, h:bh, hue:(r * 40 + 190) % 360, pts:(rows - r) * 10});
   }
@@ -41,7 +43,7 @@ function buildLevel() {
   resetBall();
 }
 function resetBall() { ball.stuck = true; ball.vx = ball.vy = 0; }
-function newGame() { score = 0; lives = 3; level = 1; buildLevel(); state = 'play'; }
+function newGame() { paddle.x = W / 2; score = 0; lives = 3; level = 1; buildLevel(); state = 'play'; }
 function launch() {
   const a = (Math.random() * 40 - 20) * Math.PI / 180;
   ball.vx = Math.sin(a) * speed(); ball.vy = -Math.cos(a) * speed(); ball.stuck = false;
@@ -57,6 +59,7 @@ function saveBest() {
 }
 
 function update(dt) {
+  if (state === 'ready') paddle.x = W / 2;
   if (state !== 'play') return;
   if (keys.ArrowLeft || keys.a) paddle.x -= 8 * dt;
   if (keys.ArrowRight || keys.d) paddle.x += 8 * dt;

@@ -6,16 +6,16 @@
 <title>Serpiente Neón</title>
 <style>
   html, body { height:100%; margin:0; background:#070712; color:#e8e8ff; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none; }
-  body { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; }
-  #hud { display:flex; gap:28px; font-weight:700; letter-spacing:.08em; font-size:clamp(.85rem,3.5vw,1.1rem); }
+  body { display:flex; align-items:center; justify-content:center; }
+  #hud { position:fixed; top:8px; left:0; right:0; z-index:2; pointer-events:none; justify-content:center; display:flex; gap:28px; font-weight:700; letter-spacing:.08em; font-size:clamp(.85rem,3.5vw,1.1rem); }
   #hud b { color:#39ff9c; }
   #wrap { position:relative; }
-  canvas { display:block; border-radius:14px; background:#0a0a1c; box-shadow:0 0 30px #39ff9c44, 0 0 0 2px #39ff9c88; }
-  #msg { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; background:rgba(7,7,18,.72); border-radius:14px; padding:1rem; transition:opacity .25s; }
+  canvas { display:block; }
+  #msg { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; background:rgba(7,7,18,.72); padding:1rem; transition:opacity .25s; }
   #msg.off { opacity:0; pointer-events:none; }
   #msg h1 { margin:0 0 .4rem; font-size:clamp(1.6rem,7vw,2.6rem); color:#39ff9c; text-shadow:0 0 18px #39ff9c; letter-spacing:.08em; }
   #msg p { margin:.2rem 0; opacity:.8; font-size:clamp(.8rem,3.2vw,1rem); }
-  #hint { opacity:.5; font-size:.8rem; }
+  #hint { position:fixed; bottom:6px; left:0; right:0; text-align:center; opacity:.4; font-size:.75rem; pointer-events:none; }
 </style>
 </head>
 <body>
@@ -26,7 +26,7 @@
 </div>
 <div id="hint">P o Espacio = pausa</div>
 <script>
-const N = 20;
+let COLS = 20, ROWS = 20;
 const c = document.getElementById('c'), ctx = c.getContext('2d');
 const msg = document.getElementById('msg'), mt = document.getElementById('mt'), mp = document.getElementById('mp');
 const scEl = document.getElementById('sc'), bsEl = document.getElementById('bs');
@@ -36,22 +36,25 @@ try { best = +localStorage.getItem('serpiente.best') || 0; } catch (e) {}
 bsEl.textContent = best;
 
 function resize() {
-  const s = Math.max(200, Math.min(Math.floor((Math.min(innerWidth - 20, innerHeight - 90)) / N) * N, 640));
-  S = s / N;
   const d = devicePixelRatio || 1;
-  c.style.width = c.style.height = s + 'px';
-  c.width = c.height = s * d;
+  S = Math.max(18, Math.min(34, Math.floor(Math.min(innerWidth, innerHeight) / 18)));
+  COLS = Math.max(10, Math.floor(innerWidth / S)); ROWS = Math.max(10, Math.floor(innerHeight / S));
+  const w = COLS * S, h = ROWS * S;
+  c.style.width = w + 'px'; c.style.height = h + 'px';
+  c.width = w * d; c.height = h * d;
   ctx.setTransform(d, 0, 0, d, 0, 0);
 }
-addEventListener('resize', resize); resize();
+addEventListener('resize', () => { if (state !== 'run') { resize(); if (snake && state === 'ready') reset(); } });
+resize();
 
 function reset() {
-  snake = [{x:10,y:10},{x:9,y:10},{x:8,y:10}];
+  const cx = Math.floor(COLS / 2), cy = Math.floor(ROWS / 2);
+  snake = [{x:cx,y:cy},{x:cx-1,y:cy},{x:cx-2,y:cy}];
   dir = {x:1,y:0}; queue = []; score = 0; parts = [];
   scEl.textContent = 0; placeFood();
 }
 function placeFood() {
-  do { food = {x:Math.floor(Math.random()*N), y:Math.floor(Math.random()*N)}; }
+  do { food = {x:Math.floor(Math.random()*COLS), y:Math.floor(Math.random()*ROWS)}; }
   while (snake.some(s => s.x === food.x && s.y === food.y));
 }
 function start() {
@@ -83,7 +86,7 @@ function burst(x, y) {
 function step() {
   if (queue.length) dir = queue.shift();
   const h = {x:snake[0].x + dir.x, y:snake[0].y + dir.y};
-  if (h.x < 0 || h.y < 0 || h.x >= N || h.y >= N || snake.some(s => s.x === h.x && s.y === h.y)) return die();
+  if (h.x < 0 || h.y < 0 || h.x >= COLS || h.y >= ROWS || snake.some(s => s.x === h.x && s.y === h.y)) return die();
   snake.unshift(h);
   if (h.x === food.x && h.y === food.y) {
     score++; scEl.textContent = score; burst(food.x, food.y); placeFood();
@@ -91,10 +94,9 @@ function step() {
 }
 
 function draw() {
-  const W = N * S;
-  ctx.clearRect(0, 0, W, W);
+  ctx.clearRect(0, 0, COLS * S, ROWS * S);
   ctx.fillStyle = '#ffffff10';
-  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) ctx.fillRect(i*S + S/2 - 1, j*S + S/2 - 1, 2, 2);
+  for (let i = 0; i < COLS; i++) for (let j = 0; j < ROWS; j++) ctx.fillRect(i*S + S/2 - 1, j*S + S/2 - 1, 2, 2);
   if (!snake) return;
   // comida
   const p = 1 + Math.sin(t / 150) * .12;
