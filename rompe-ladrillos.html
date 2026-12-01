@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Rompe Ladrillos</title>
+<style>
+  html, body { height:100%; margin:0; background:#06101f; overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+  body { display:flex; align-items:center; justify-content:center; }
+  canvas { border-radius:14px; background:#0a1a33; box-shadow:0 0 30px #3aa0ff44, 0 0 0 2px #3aa0ff88; cursor:none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const W = 480, H = 640;
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+let scale = 1;
+function resize() {
+  scale = Math.min((innerWidth - 16) / W, (innerHeight - 16) / H);
+  const d = devicePixelRatio || 1;
+  c.style.width = W * scale + 'px'; c.style.height = H * scale + 'px';
+  c.width = W * scale * d; c.height = H * scale * d;
+  ctx.setTransform(scale * d, 0, 0, scale * d, 0, 0);
+}
+addEventListener('resize', resize); resize();
+
+const paddle = {x:W/2, y:H-44, w:96, h:12};
+const ball = {x:0, y:0, vx:0, vy:0, r:7, stuck:true};
+let bricks = [], parts = [], score = 0, lives = 3, level = 1, best = 0, state = 'ready', flash = 0, keys = {};
+try { best = +localStorage.getItem('rompe.best') || 0; } catch (e) {}
+
+function speed() { return 5.2 + level * 0.5; }
+function buildLevel() {
+  bricks = [];
+  const rows = Math.min(3 + level, 8), cols = 8, bw = (W - 40) / cols, bh = 22;
+  for (let r = 0; r < rows; r++) for (let i = 0; i < cols; i++) {
+    bricks.push({x:20 + i * bw + 2, y:80 + r * (bh + 4), w:bw - 4, h:bh, hue:(r * 40 + 190) % 360, pts:(rows - r) * 10});
+  }
+  paddle.w = Math.max(64, 96 - (level - 1) * 4);
+  resetBall();
+}
+function resetBall() { ball.stuck = true; ball.vx = ball.vy = 0; }
+function newGame() { score = 0; lives = 3; level = 1; buildLevel(); state = 'play'; }
+function launch() {
+  const a = (Math.random() * 40 - 20) * Math.PI / 180;
+  ball.vx = Math.sin(a) * speed(); ball.vy = -Math.cos(a) * speed(); ball.stuck = false;
+}
+function burst(x, y, hue) {
+  for (let i = 0; i < 10; i++) {
+    const a = Math.random() * 6.283, v = 1 + Math.random() * 3;
+    parts.push({x, y, vx:Math.cos(a) * v, vy:Math.sin(a) * v, l:1, hue});
+  }
+}
+function saveBest() {
+  if (score > best) { best = score; try { localStorage.setItem('rompe.best', best); } catch (e) {} }
+}
+
+function update(dt) {
+  if (state !== 'play') return;
+  if (keys.ArrowLeft || keys.a) paddle.x -= 8 * dt;
+  if (keys.ArrowRight || keys.d) paddle.x += 8 * dt;
+  paddle.x = Math.max(paddle.w / 2, Math.min(W - paddle.w / 2, paddle.x));
+  if (ball.stuck) { ball.x = paddle.x; ball.y = paddle.y - ball.r - 1; return; }
+
+  ball.x += ball.vx * dt; ball.y += ball.vy * dt;
+  if (ball.x < ball.r) { ball.x = ball.r; ball.vx = Math.abs(ball.vx); }
+  if (ball.x > W - ball.r) { ball.x = W - ball.r; ball.vx = -Math.abs(ball.vx); }
+  if (ball.y < ball.r + 46) { ball.y = ball.r + 46; ball.vy = Math.abs(ball.vy); }
+
+  // pala
+  if (ball.vy > 0 && ball.y + ball.r >= paddle.y && ball.y + ball.r <= paddle.y + paddle.h + 10 &&
+      ball.x >= paddle.x - paddle.w / 2 - ball.r && ball.x <= paddle.x + paddle.w / 2 + ball.r) {
+    const h = Math.max(-1, Math.min(1, (ball.x - paddle.x) / (paddle.w / 2)));
+    const a = h * 62 * Math.PI / 180;
+    ball.vx = Math.sin(a) * speed(); ball.vy = -Math.cos(a) * speed();
+    ball.y = paddle.y - ball.r;
+  }
+
+  // ladrillos
+  for (let i = 0; i < bricks.length; i++) {
+    const b = bricks[i];
+    const dx = ball.x - (b.x + b.w / 2), dy = ball.y - (b.y + b.h / 2);
+    const ox = b.w / 2 + ball.r - Math.abs(dx), oy = b.h / 2 + ball.r - Math.abs(dy);
+    if (ox > 0 && oy > 0) {
+      if (ox < oy) ball.vx = dx > 0 ? Math.abs(ball.vx) : -Math.abs(ball.vx);
+      else ball.vy = dy > 0 ? Math.abs(ball.vy) : -Math.abs(ball.vy);
+      score += b.pts; burst(b.x + b.w / 2, b.y + b.h / 2, b.hue);
+      bricks.splice(i, 1); saveBest();
+      break;
+    }
+  }
+
+  if (!bricks.length) { level++; flash = 90; buildLevel(); return; }
+  if (ball.y > H + 20) {
+    lives--;
+    if (lives <= 0) { saveBest(); state = 'over'; } else resetBall();
+  }
+}
+
+function text(t, x, y, size, color, align = 'center') {
+  ctx.font = `800 ${size}px system-ui,sans-serif`; ctx.textAlign = align; ctx.fillStyle = color; ctx.fillText(t, x, y);
+}
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  // HUD
+  text('PUNTOS ' + score, 16, 30, 16, '#bfe0ff', 'left');
+  text('NIVEL ' + level, W / 2, 30, 16, '#6fd0ff');
+  text('♥'.repeat(Math.max(lives, 0)), W - 16, 30, 18, '#ff4f7b', 'right');
+  ctx.fillStyle = '#3aa0ff33'; ctx.fillRect(0, 44, W, 2);
+  // ladrillos
+  bricks.forEach(b => {
+    ctx.fillStyle = `hsl(${b.hue},85%,58%)`;
+    ctx.shadowColor = `hsl(${b.hue},85%,58%)`; ctx.shadowBlur = 8;
+    ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 5); ctx.fill();
+  });
+  ctx.shadowBlur = 0;
+  // pala
+  ctx.fillStyle = '#e8f4ff'; ctx.shadowColor = '#3aa0ff'; ctx.shadowBlur = 14;
+  ctx.beginPath(); ctx.roundRect(paddle.x - paddle.w / 2, paddle.y, paddle.w, paddle.h, 6); ctx.fill();
+  // bola
+  if (state !== 'ready') { ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, 6.283); ctx.fillStyle = '#fff'; ctx.fill(); }
+  ctx.shadowBlur = 0;
+  // partículas
+  parts.forEach(p => { ctx.globalAlpha = Math.max(p.l, 0); ctx.fillStyle = `hsl(${p.hue},90%,70%)`; ctx.fillRect(p.x, p.y, 3, 3); });
+  ctx.globalAlpha = 1;
+  // mensajes
+  if (state === 'ready') {
+    ctx.fillStyle = 'rgba(6,16,31,.75)'; ctx.fillRect(0, 0, W, H);
+    text('ROMPE LADRILLOS', W / 2, H / 2 - 20, 38, '#6fd0ff');
+    text('Toca o pulsa para empezar', W / 2, H / 2 + 20, 18, '#bfe0ff');
+    text('Ratón, dedo o flechas para mover la pala', W / 2, H / 2 + 48, 14, '#8fb4d8');
+  } else if (state === 'over') {
+    ctx.fillStyle = 'rgba(6,16,31,.8)'; ctx.fillRect(0, 0, W, H);
+    text('GAME OVER', W / 2, H / 2 - 30, 42, '#ff4f7b');
+    text(score + ' puntos · récord ' + best, W / 2, H / 2 + 8, 18, '#bfe0ff');
+    text('Toca para reintentar', W / 2, H / 2 + 40, 16, '#8fb4d8');
+  } else if (flash > 0) {
+    text('¡NIVEL ' + level + '!', W / 2, H / 2 + 80, 36, `rgba(111,208,255,${Math.min(1, flash / 40)})`);
+  } else if (ball.stuck) {
+    text('Toca para lanzar', W / 2, H - 90, 15, '#8fb4d8');
+  }
+}
+
+let prev = performance.now();
+function loop(now) {
+  const dt = Math.min(34, now - prev) / 16.667; prev = now;
+  update(dt);
+  parts.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.l -= .03 * dt; });
+  parts = parts.filter(p => p.l > 0);
+  if (flash > 0) flash -= dt;
+  draw();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+function action() {
+  if (state === 'ready' || state === 'over') newGame();
+  else if (ball.stuck) launch();
+}
+function moveTo(e) {
+  const r = c.getBoundingClientRect();
+  paddle.x = (e.clientX - r.left) / scale;
+}
+c.addEventListener('pointermove', moveTo);
+c.addEventListener('pointerdown', e => { moveTo(e); action(); });
+addEventListener('keydown', e => {
+  keys[e.key] = true;
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); action(); }
+  if (e.key.startsWith('Arrow')) e.preventDefault();
+});
+addEventListener('keyup', e => { keys[e.key] = false; });
+</script>
+</body>
+</html>
