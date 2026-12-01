@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Memoria</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#0f1226;color:#eef;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation;overflow:hidden}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:8px}
+#top{display:flex;gap:18px;font-weight:700;font-size:.95rem}#top b{color:#ffd166}
+#modes{display:flex;gap:8px}
+button{background:#3a3f7a;color:#fff;border:0;padding:.5rem 1rem;border-radius:999px;font-weight:700;cursor:pointer;font-size:.9rem}
+button.on{background:#ff6fb5}
+#board{display:grid;gap:8px;width:min(96vw,calc((100vh - 170px)*var(--c)/var(--r)),800px)}
+.card{aspect-ratio:1;perspective:600px;cursor:pointer}
+.in{position:relative;width:100%;height:100%;transition:transform .35s;transform-style:preserve-3d}
+.card.f .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:12px;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;font-size:clamp(20px,8vmin,64px)}
+.back{background:linear-gradient(135deg,#6c63ff,#ff6fb5)}
+.front{background:#1d2150;transform:rotateY(180deg)}
+.card.m .front{background:#1f6f4a}
+#win{min-height:1.4em;font-weight:800;color:#7dffb0;font-size:1.1rem}
+</style></head><body>
+<div id="top"><span>Movimientos <b id="mv">0</b></span><span>Tiempo <b id="tm">0</b>s</span><span>Récord <b id="bs">-</b></span></div>
+<div id="modes"><button data-n="6">Fácil</button><button data-n="8" class="on">Normal</button><button data-n="12">Difícil</button></div>
+<div id="board"></div>
+<div id="win"></div>
+<button id="re">Reiniciar</button>
+<script>
+const $=id=>document.getElementById(id);
+const EMO=['🐶','🐱','🦊','🐼','🐸','🦁','🐵','🐙','🦄','🐢','🍕','🚀'];
+let n=8,first=null,lock=false,moves=0,matched=0,t0=0,tmr=null;
+const bk=()=>'memoria.best'+n;
+function setBest(){let b=null;try{b=localStorage.getItem(bk())}catch(e){}$('bs').textContent=b||'-'}
+function start(){
+  clearInterval(tmr);first=null;lock=false;moves=0;matched=0;t0=0;
+  $('mv').textContent=0;$('tm').textContent=0;$('win').textContent='';
+  const cols=n==12?6:4,rows=n*2/cols,b=$('board');
+  b.style.setProperty('--c',cols);b.style.setProperty('--r',rows);b.style.gridTemplateColumns='repeat('+cols+',1fr)';b.innerHTML='';
+  [...EMO.slice(0,n),...EMO.slice(0,n)].sort(()=>Math.random()-.5).forEach(e=>{
+    const d=document.createElement('div');d.className='card';d.dataset.e=e;
+    d.innerHTML='<div class="in"><div class="face back"></div><div class="face front">'+e+'</div></div>';
+    d.onclick=()=>flip(d);b.appendChild(d);
+  });
+  setBest();
+}
+function flip(d){
+  if(lock||d.classList.contains('f'))return;
+  if(!t0){t0=Date.now();tmr=setInterval(()=>$('tm').textContent=Math.floor((Date.now()-t0)/1000),500)}
+  d.classList.add('f');
+  if(!first){first=d;return}
+  moves++;$('mv').textContent=moves;
+  if(first.dataset.e===d.dataset.e){first.classList.add('m');d.classList.add('m');first=null;if(++matched===n)win()}
+  else{lock=true;const a=first;first=null;setTimeout(()=>{a.classList.remove('f');d.classList.remove('f');lock=false},750)}
+}
+function win(){
+  clearInterval(tmr);let b=null;try{b=+localStorage.getItem(bk())}catch(e){}
+  if(!b||moves<b){try{localStorage.setItem(bk(),moves)}catch(e){}setBest();$('win').textContent='¡Récord! '+moves+' movimientos 🎉'}
+  else $('win').textContent='¡Ganaste en '+moves+' movimientos!';
+}
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#modes button').forEach(x=>x.classList.remove('on'));b.classList.add('on');n=+b.dataset.n;start()});
+$('re').onclick=start;start();
+</script></body></html>

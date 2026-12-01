@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Simon</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#101018;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation;overflow:hidden}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+#top{display:flex;gap:24px;font-weight:800}#top b{color:#ffd166}
+#pads{display:grid;grid-template-columns:1fr 1fr;gap:3vmin;width:min(92vw,calc(100vh - 220px),520px)}
+.pad{aspect-ratio:1;border-radius:22px;cursor:pointer;opacity:.45;transition:opacity .08s,filter .08s,transform .08s}
+.pad.lit{opacity:1;filter:brightness(1.5);transform:scale(.97);box-shadow:0 0 40px currentColor}
+#p0{background:#1fcb62;color:#1fcb62;border-top-left-radius:100%}#p1{background:#ff4f5e;color:#ff4f5e;border-top-right-radius:100%}
+#p2{background:#ffd23f;color:#ffd23f;border-bottom-left-radius:100%}#p3{background:#3a8bff;color:#3a8bff;border-bottom-right-radius:100%}
+#st{min-height:1.4em;font-weight:700}
+button{background:#7c5cff;color:#fff;border:0;padding:.7rem 1.6rem;border-radius:999px;font-weight:800;font-size:1rem;cursor:pointer}
+</style></head><body>
+<div id="top"><span>Ronda <b id="sc">0</b></span><span>Récord <b id="bs">0</b></span></div>
+<div id="pads"><div class="pad" id="p0"></div><div class="pad" id="p1"></div><div class="pad" id="p2"></div><div class="pad" id="p3"></div></div>
+<div id="st">Memoriza la secuencia y repítela</div>
+<button id="go">Empezar</button>
+<script>
+const $=id=>document.getElementById(id);
+const pads=[0,1,2,3].map(i=>$('p'+i)),FR=[329.63,261.63,220,164.81];
+let seq=[],pos=0,state='idle',best=0,ac;
+try{best=+localStorage.getItem('simon.best')||0}catch(e){}$('bs').textContent=best;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function tone(i,ms){
+  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();
+  o.type='sine';o.frequency.value=FR[i];g.gain.setValueAtTime(.18,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+ms/1000);
+  o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+ms/1000)}catch(e){}
+}
+async function light(i,ms){pads[i].classList.add('lit');tone(i,ms);await sleep(ms);pads[i].classList.remove('lit')}
+async function play(){
+  state='show';$('st').textContent='Mira...';await sleep(700);
+  const ms=Math.max(240,520-seq.length*16);
+  for(const i of seq){await light(i,ms);await sleep(150)}
+  state='input';pos=0;$('st').textContent='Tu turno';
+}
+function next(){seq.push(Math.floor(Math.random()*4));play()}
+function press(i){
+  if(state!=='input')return;
+  pads[i].classList.add('lit');tone(i,220);setTimeout(()=>pads[i].classList.remove('lit'),200);
+  if(seq[pos]!==i){
+    state='idle';const r=seq.length-1;$('st').textContent='Fallaste. Llegaste a la ronda '+r;
+    if(r>best){best=r;try{localStorage.setItem('simon.best',best)}catch(e){}$('bs').textContent=best}
+    $('go').textContent='Jugar otra vez';$('go').style.display='';return;
+  }
+  if(++pos===seq.length){$('sc').textContent=seq.length;state='wait';setTimeout(next,900)}
+}
+pads.forEach((p,i)=>p.onpointerdown=()=>press(i));
+$('go').onclick=()=>{seq=[];$('sc').textContent=0;$('go').style.display='none';next()};
+</script></body></html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Tres en Raya</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#141a2e;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation;overflow:hidden}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+#score{display:flex;gap:22px;font-weight:800}#score b{font-size:1.3rem}
+#modes{display:flex;gap:8px}
+button{background:#3a4180;color:#fff;border:0;padding:.5rem 1rem;border-radius:999px;font-weight:700;cursor:pointer;font-size:.9rem}
+button.on{background:#ff6fb5}
+#b{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5vmin;width:min(92vw,calc(100vh - 230px),480px)}
+.c{aspect-ratio:1;background:#232b52;border-radius:16px;font-size:clamp(40px,16vmin,120px);font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;padding:0}
+.c.x{color:#39d9ff}.c.o{color:#ff6f91}.c.w{background:#2b6b4a}
+#st{min-height:1.4em;font-weight:800;font-size:1.1rem}
+</style></head><body>
+<div id="score"><span>Tú <b id="sx">0</b></span><span>Empates <b id="sd">0</b></span><span>IA <b id="so">0</b></span></div>
+<div id="modes"><button data-m="easy">Fácil</button><button data-m="mid">Normal</button><button data-m="imp" class="on">Imposible</button></div>
+<div id="b"></div>
+<div id="st"></div>
+<button id="re">Nueva partida</button>
+<script>
+const $=id=>document.getElementById(id);
+const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let b,over,mode='imp',sc={x:0,o:0,d:0},aiFirst=false,cells=[];
+const bd=$('b');
+for(let i=0;i<9;i++){const c=document.createElement('button');c.className='c';c.onclick=()=>play(i);bd.appendChild(c);cells.push(c)}
+function res(b){for(const l of L)if(b[l[0]]&&b[l[0]]===b[l[1]]&&b[l[0]]===b[l[2]])return b[l[0]];return b.every(v=>v)?'d':null}
+function mm(b,p){
+  const w=res(b);if(w==='O')return 1;if(w==='X')return -1;if(w==='d')return 0;
+  let best=p==='O'?-2:2;
+  for(let i=0;i<9;i++)if(!b[i]){b[i]=p;const v=mm(b,p==='O'?'X':'O');b[i]='';best=p==='O'?Math.max(best,v):Math.min(best,v)}
+  return best;
+}
+function aiMove(){
+  const e=[...Array(9).keys()].filter(i=>!b[i]);let m;
+  if(mode==='easy'||(mode==='mid'&&Math.random()<.5))m=e[Math.floor(Math.random()*e.length)];
+  else{let bs=-2;for(const i of e){b[i]='O';const v=mm(b,'X');b[i]='';if(v>bs||(v===bs&&Math.random()<.4)){bs=v;m=i}}}
+  b[m]='O';draw();check();
+}
+function draw(){cells.forEach((c,i)=>{c.textContent=b[i]==='X'?'✕':b[i]==='O'?'○':'';c.className='c'+(b[i]==='X'?' x':b[i]==='O'?' o':'')})}
+function check(){
+  const r=res(b);if(!r)return;over=true;
+  if(r==='d'){sc.d++;$('st').textContent='Empate'}
+  else{const l=L.find(l=>b[l[0]]===r&&b[l[1]]===r&&b[l[2]]===r);l.forEach(i=>cells[i].classList.add('w'));
+    if(r==='X'){sc.x++;$('st').textContent='¡Ganaste! 🎉'}else{sc.o++;$('st').textContent='Gana la IA'}}
+  $('sx').textContent=sc.x;$('sd').textContent=sc.d;$('so').textContent=sc.o;
+}
+function play(i){if(over||b[i])return;b[i]='X';draw();check();if(!over)setTimeout(aiMove,250)}
+function nw(){b=Array(9).fill('');over=false;$('st').textContent='';draw();aiFirst=!aiFirst;if(aiFirst){over=true;setTimeout(()=>{over=false;aiMove()},300)}}
+document.querySelectorAll('#modes button').forEach(x=>x.onclick=()=>{document.querySelectorAll('#modes button').forEach(y=>y.classList.remove('on'));x.classList.add('on');mode=x.dataset.m;sc={x:0,o:0,d:0};['sx','sd','so'].forEach(k=>$(k).textContent=0);aiFirst=true;nw()});
+$('re').onclick=nw;aiFirst=true;nw();
+</script></body></html>
