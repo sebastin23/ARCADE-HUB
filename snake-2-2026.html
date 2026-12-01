@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Serpiente Neón</title>
+<style>
+  html, body { height:100%; margin:0; background:#070712; color:#e8e8ff; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none; }
+  body { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; }
+  #hud { display:flex; gap:28px; font-weight:700; letter-spacing:.08em; font-size:clamp(.85rem,3.5vw,1.1rem); }
+  #hud b { color:#39ff9c; }
+  #wrap { position:relative; }
+  canvas { display:block; border-radius:14px; background:#0a0a1c; box-shadow:0 0 30px #39ff9c44, 0 0 0 2px #39ff9c88; }
+  #msg { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; background:rgba(7,7,18,.72); border-radius:14px; padding:1rem; transition:opacity .25s; }
+  #msg.off { opacity:0; pointer-events:none; }
+  #msg h1 { margin:0 0 .4rem; font-size:clamp(1.6rem,7vw,2.6rem); color:#39ff9c; text-shadow:0 0 18px #39ff9c; letter-spacing:.08em; }
+  #msg p { margin:.2rem 0; opacity:.8; font-size:clamp(.8rem,3.2vw,1rem); }
+  #hint { opacity:.5; font-size:.8rem; }
+</style>
+</head>
+<body>
+<div id="hud"><span>PUNTOS <b id="sc">0</b></span><span>RÉCORD <b id="bs">0</b></span></div>
+<div id="wrap">
+  <canvas id="c"></canvas>
+  <div id="msg"><h1 id="mt">SERPIENTE NEÓN</h1><p id="mp">Toca o pulsa una tecla para empezar</p><p>Flechas / WASD · o desliza el dedo</p></div>
+</div>
+<div id="hint">P o Espacio = pausa</div>
+<script>
+const N = 20;
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+const msg = document.getElementById('msg'), mt = document.getElementById('mt'), mp = document.getElementById('mp');
+const scEl = document.getElementById('sc'), bsEl = document.getElementById('bs');
+let S, snake, dir, queue, food, score, best = 0, state = 'ready', last = 0, acc = 0, parts = [], t = 0;
+
+try { best = +localStorage.getItem('serpiente.best') || 0; } catch (e) {}
+bsEl.textContent = best;
+
+function resize() {
+  const s = Math.max(200, Math.min(Math.floor((Math.min(innerWidth - 20, innerHeight - 90)) / N) * N, 640));
+  S = s / N;
+  const d = devicePixelRatio || 1;
+  c.style.width = c.style.height = s + 'px';
+  c.width = c.height = s * d;
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+}
+addEventListener('resize', resize); resize();
+
+function reset() {
+  snake = [{x:10,y:10},{x:9,y:10},{x:8,y:10}];
+  dir = {x:1,y:0}; queue = []; score = 0; parts = [];
+  scEl.textContent = 0; placeFood();
+}
+function placeFood() {
+  do { food = {x:Math.floor(Math.random()*N), y:Math.floor(Math.random()*N)}; }
+  while (snake.some(s => s.x === food.x && s.y === food.y));
+}
+function start() {
+  if (state === 'over' || state === 'ready') reset();
+  state = 'run'; msg.classList.add('off'); last = performance.now();
+}
+function pause() {
+  if (state === 'run') { state = 'pause'; mt.textContent = 'PAUSA'; mp.textContent = 'Toca o pulsa una tecla para seguir'; msg.classList.remove('off'); }
+  else if (state === 'pause') start();
+}
+function turn(x, y) {
+  const ref = queue.length ? queue[queue.length-1] : dir;
+  if ((ref.x === -x && ref.y === -y) || (ref.x === x && ref.y === y)) return;
+  if (queue.length < 2) queue.push({x, y});
+}
+function die() {
+  state = 'over';
+  if (score > best) { best = score; bsEl.textContent = best; try { localStorage.setItem('serpiente.best', best); } catch (e) {} }
+  mt.textContent = 'GAME OVER';
+  mp.textContent = score + ' puntos · toca para reintentar';
+  msg.classList.remove('off');
+}
+function burst(x, y) {
+  for (let i = 0; i < 14; i++) {
+    const a = Math.random() * 6.28, v = 1 + Math.random() * 2.5;
+    parts.push({x:(x+.5)*S, y:(y+.5)*S, vx:Math.cos(a)*v, vy:Math.sin(a)*v, l:1});
+  }
+}
+function step() {
+  if (queue.length) dir = queue.shift();
+  const h = {x:snake[0].x + dir.x, y:snake[0].y + dir.y};
+  if (h.x < 0 || h.y < 0 || h.x >= N || h.y >= N || snake.some(s => s.x === h.x && s.y === h.y)) return die();
+  snake.unshift(h);
+  if (h.x === food.x && h.y === food.y) {
+    score++; scEl.textContent = score; burst(food.x, food.y); placeFood();
+  } else snake.pop();
+}
+
+function draw() {
+  const W = N * S;
+  ctx.clearRect(0, 0, W, W);
+  ctx.fillStyle = '#ffffff10';
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) ctx.fillRect(i*S + S/2 - 1, j*S + S/2 - 1, 2, 2);
+  if (!snake) return;
+  // comida
+  const p = 1 + Math.sin(t / 150) * .12;
+  ctx.shadowColor = '#ff4f7b'; ctx.shadowBlur = 18; ctx.fillStyle = '#ff4f7b';
+  ctx.beginPath(); ctx.arc((food.x+.5)*S, (food.y+.5)*S, S*.32*p, 0, 6.283); ctx.fill();
+  // serpiente
+  ctx.shadowColor = '#39ff9c'; ctx.shadowBlur = 12;
+  snake.forEach((s, i) => {
+    const k = 1 - i / (snake.length + 6);
+    ctx.fillStyle = `hsl(${150 + i * 3},100%,${35 + 30 * k}%)`;
+    const m = i === 0 ? 1 : 2;
+    ctx.beginPath(); ctx.roundRect(s.x*S + m, s.y*S + m, S - m*2, S - m*2, S*.3); ctx.fill();
+  });
+  ctx.shadowBlur = 0;
+  // ojos
+  const h = snake[0], ex = dir.y !== 0 ? S*.25 : 0, ey = dir.x !== 0 ? S*.25 : 0;
+  ctx.fillStyle = '#071';
+  [-1, 1].forEach(sg => {
+    ctx.beginPath();
+    ctx.arc((h.x+.5)*S + dir.x*S*.18 + ex*sg, (h.y+.5)*S + dir.y*S*.18 + ey*sg, S*.09, 0, 6.283); ctx.fill();
+  });
+  // partículas
+  parts.forEach(q => { ctx.globalAlpha = Math.max(q.l, 0); ctx.fillStyle = '#ff9fb8'; ctx.fillRect(q.x, q.y, 3, 3); });
+  ctx.globalAlpha = 1;
+}
+
+function loop(now) {
+  t = now;
+  if (state === 'run') {
+    acc += now - last; last = now;
+    const speed = Math.max(65, 140 - score * 3);
+    while (acc >= speed && state === 'run') { acc -= speed; step(); }
+  }
+  parts.forEach(q => { q.x += q.vx; q.y += q.vy; q.l -= .03; });
+  parts = parts.filter(q => q.l > 0);
+  draw();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  const map = {arrowup:[0,-1], w:[0,-1], arrowdown:[0,1], s:[0,1], arrowleft:[-1,0], a:[-1,0], arrowright:[1,0], d:[1,0]};
+  if (k === 'p' || k === ' ') { e.preventDefault(); state === 'run' || state === 'pause' ? pause() : start(); return; }
+  if (map[k]) {
+    e.preventDefault();
+    if (state !== 'run') { start(); }
+    turn(...map[k]);
+  } else if (state !== 'run' && k !== 'escape') start();
+});
+
+let tx = 0, ty = 0, moved = false;
+addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; moved = false; }, {passive:true});
+addEventListener('touchmove', e => {
+  const dx = e.touches[0].clientX - tx, dy = e.touches[0].clientY - ty;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) > 24) {
+    moved = true;
+    if (state !== 'run') start();
+    Math.abs(dx) > Math.abs(dy) ? turn(Math.sign(dx), 0) : turn(0, Math.sign(dy));
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+  }
+}, {passive:true});
+addEventListener('touchend', () => { if (!moved && state !== 'run') start(); });
+addEventListener('mousedown', () => { if (state !== 'run') start(); });
+addEventListener('blur', () => { if (state === 'run') pause(); });
+</script>
+</body>
+</html>
