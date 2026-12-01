@@ -52,7 +52,7 @@ function frame(now) {
   if (flashOn) {
     // pantalla entera de un solo color, cambia ~2,9 veces por segundo
     ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = FLASH[Math.floor(t / 350) % FLASH.length];
+    ctx.fillStyle = FLASH[Math.floor(t / 20) % FLASH.length];
     ctx.fillRect(0, 0, W, H);
     return;
   }
