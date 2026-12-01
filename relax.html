@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CAOS TOTAL</title>
+<style>
+  html, body { height:100%; margin:0; background:#000; overflow:hidden; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; touch-action:none; user-select:none; -webkit-user-select:none; }
+  canvas { position:fixed; inset:0; width:100%; height:100%; display:block; }
+  #gate { position:fixed; inset:0; z-index:5; background:#0a0010; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:1.5rem; }
+  #gate h1 { margin:0 0 .6rem; font-size:clamp(2rem,10vw,4.5rem); color:#ffe92b; text-shadow:3px 3px #ff2bd6, -3px -3px #00e5ff; }
+  #gate .warn { margin:.8rem 0; padding:.8rem 1rem; border:2px solid #ffe92b; border-radius:12px; color:#ffe92b; font-weight:700; max-width:30rem; }
+  #gate p { max-width:30rem; opacity:.8; margin:.3rem 0; }
+  #gate button { background:#ff2bd6; color:#fff; border:0; padding:.8rem 1.6rem; border-radius:999px; font-size:1.05rem; font-weight:700; cursor:pointer; margin-top:1.2rem; }
+  #bar { position:fixed; z-index:4; top:calc(10px + env(safe-area-inset-top, 0px)); right:10px; display:flex; gap:8px; }
+  #bar button { color:#fff; padding:.5rem 1rem; border-radius:999px; font-size:.85rem; font-weight:700; cursor:pointer; background:rgba(0,0,0,.65); border:1px solid #fff8; }
+  .hide { display:none !important; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="bar" class="hide"><button id="kal">Caleidoscopio: no</button><button id="stop">Parar</button></div>
+<div id="gate">
+  <h1>CAOS TOTAL</h1>
+  <div class="warn">⚠️ AVISO DE EPILEPSIA FOTOSENSIBLE: colores muy brillantes y efectos de distorsión en toda la pantalla. No la abras si tienes epilepsia o crees ser sensible a las luces. Si te mareas o ves raro, para y cierra.</div>
+  <p>Mueve el ratón o el dedo para retorcer la imagen · clic o toque para lanzar ondas · Esc para congelar.</p>
+  <button id="go">Entrar</button>
+</div>
+<script>
+// Milisegundos que dura cada color base (el cambio se mezcla suave durante el último segundo).
+const MS = 4500, FADE = 1000;
+// rosa, amarillo, azul, verde, cian, naranja, rojo, morado
+const PAL = [[1,0,.78],[1,.9,0],[0,.16,1],[0,1,.35],[0,.94,1],[1,.48,0],[1,.23,.23],[.6,0,1]];
+
+const VS = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
+const FS = `
+precision highp float;
+uniform vec2 uRes; uniform float uT; uniform vec2 uM; uniform vec3 uA; uniform vec3 uB; uniform float uMix;
+uniform vec3 uRp[6]; uniform float uK;
+vec3 pal(float t){ return .5 + .5 * cos(6.28318 * (t + vec3(0., .33, .67))); }
+vec3 field(vec2 uv){
+  vec2 d = uv - uM; float r = length(d);
+  float ang = atan(d.y, d.x) + 3.0 * exp(-r * 2.2) * sin(uT * .6);
+  uv = uM + r * vec2(cos(ang), sin(ang));
+  if (uK > .5) {
+    float a = atan(uv.y, uv.x); float s = 6.28318 / 8.;
+    a = abs(mod(a, s) - s * .5); uv = length(uv) * vec2(cos(a), sin(a));
+  }
+  for (int i = 0; i < 6; i++) {
+    vec3 q = uRp[i]; float age = uT - q.z; float dd = length(uv - q.xy); float fr = age * .55;
+    float w = sin((dd - fr) * 28.) * exp(-age * .9) * exp(-abs(dd - fr) * 7.);
+    uv += normalize(uv - q.xy + 1e-4) * w * .09;
+  }
+  for (int i = 0; i < 4; i++) {
+    uv += .32 * vec2(sin(uv.y * 3. + uT * .6 + float(i) * 1.7), cos(uv.x * 3. - uT * .5 + float(i) * 2.3));
+    uv *= 1.12;
+  }
+  float v = sin(uv.x * 3. + uT * .4) + sin(uv.y * 4. - uT * .35) + sin(length(uv) * 5. - uT * .7) + sin((uv.x + uv.y) * 3.);
+  vec3 base = mix(uA, uB, uMix);
+  return mix(base, pal(v * .22 + uT * .03), .58);
+}
+void main(){
+  vec2 uv = (gl_FragCoord.xy - .5 * uRes) / uRes.y;
+  float sp = .012 + .01 * length(uv);
+  vec3 c = vec3(field(uv + vec2(sp, 0.)).r, field(uv).g, field(uv - vec2(sp, 0.)).b);
+  c = pow(clamp(c, 0., 1.), vec3(.8)) * 1.18;
+  gl_FragColor = vec4(clamp(c, 0., 1.), 1.);
+}`;
+
+const c = document.getElementById('c');
+const gate = document.getElementById('gate'), bar = document.getElementById('bar'), stop = document.getElementById('stop'), kal = document.getElementById('kal');
+const gl = c.getContext('webgl');
+let running = false, paused = false, simT = 0, last = 0, mx = null, my = null, kOn = 0, rip = [], U = {};
+const W0 = () => innerWidth, H0 = () => innerHeight;
+
+if (!gl) {
+  gate.querySelector('p').textContent = 'Tu navegador no soporta WebGL, no puedo mostrar los efectos.';
+  document.getElementById('go').classList.add('hide');
+} else {
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS));
+  gl.linkProgram(pr); gl.useProgram(pr);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  ['uRes','uT','uM','uA','uB','uMix','uRp','uK'].forEach(n => U[n] = gl.getUniformLocation(pr, n));
+
+  function resize() {
+    const d = Math.min(devicePixelRatio || 1, 1.5);
+    c.width = W0() * d; c.height = H0() * d; gl.viewport(0, 0, c.width, c.height);
+  }
+  addEventListener('resize', resize); resize();
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (running && !paused) simT += dt;
+    const ms = simT * 1000, k = Math.floor(ms / MS), ph = ms % MS;
+    const x = Math.max(0, Math.min(1, (ph - (MS - FADE)) / FADE)), mix = x * x * (3 - 2 * x);
+    const a = PAL[k % PAL.length], b = PAL[(k + 1) % PAL.length];
+    const m = mx === null ? [Math.sin(simT * .5) * .35, Math.cos(simT * .4) * .2] : [(mx - W0() / 2) / H0(), (H0() / 2 - my) / H0()];
+    const rp = new Float32Array(18);
+    for (let i = 0; i < 6; i++) { const r = rip[i]; rp[i*3] = r ? r.x : 0; rp[i*3+1] = r ? r.y : 0; rp[i*3+2] = r ? r.t : -100; }
+    gl.uniform2f(U.uRes, c.width, c.height); gl.uniform1f(U.uT, simT); gl.uniform2f(U.uM, m[0], m[1]);
+    gl.uniform3f(U.uA, a[0], a[1], a[2]); gl.uniform3f(U.uB, b[0], b[1], b[2]); gl.uniform1f(U.uMix, mix);
+    gl.uniform3fv(U.uRp, rp); gl.uniform1f(U.uK, kOn);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  requestAnimationFrame(frame);
+
+  const pos = e => { const p = e.touches ? e.touches[0] : e; mx = p.clientX; my = p.clientY; };
+  addEventListener('mousemove', e => { if (running) pos(e); });
+  addEventListener('touchmove', e => { if (running) pos(e); }, {passive:true});
+  addEventListener('pointerdown', e => {
+    if (!running || paused || e.target.closest('#bar')) return;
+    rip.unshift({x:(e.clientX - W0() / 2) / H0(), y:(H0() / 2 - e.clientY) / H0(), t:simT}); rip.length = Math.min(rip.length, 6);
+  });
+  const toggle = () => { paused = !paused; stop.textContent = paused ? 'Seguir' : 'Parar'; };
+  stop.onclick = toggle;
+  kal.onclick = () => { kOn = kOn ? 0 : 1; kal.textContent = 'Caleidoscopio: ' + (kOn ? 'sí' : 'no'); };
+  addEventListener('keydown', e => { if (e.key === 'Escape' && running) toggle(); });
+  document.getElementById('go').onclick = () => { gate.classList.add('hide'); bar.classList.remove('hide'); running = true; };
+}
+</script>
+</body>
+</html>

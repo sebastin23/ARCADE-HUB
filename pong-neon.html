@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Pong Neón</title>
+<style>
+  html, body { height:100%; margin:0; background:#05060f; overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+  canvas { position:fixed; inset:0; width:100%; height:100%; display:block; cursor:none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+const WIN = 7;
+let W, H, pw = 14, ph, pX, aX, you = {y:0}, ai = {y:0}, ball = {x:0, y:0, vx:0, vy:0, r:8, sp:0}, base;
+let ps = 0, as = 0, state = 'ready', timer = 0, parts = [], trail = [], shake = 0, keys = {}, best = 0;
+try { best = +localStorage.getItem('pong.best') || 0; } catch (e) {}
+
+function resize() {
+  const d = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  c.width = W * d; c.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+  ph = Math.max(80, H * .2); ball.r = Math.max(7, H * .013); base = H * .0072;
+  pX = Math.max(24, W * .04); aX = W - pX - pw;
+  you.y = Math.min(Math.max(you.y || H / 2, ph / 2), H - ph / 2); ai.y = H / 2;
+}
+addEventListener('resize', resize); resize();
+
+function serve(dir) {
+  ball.x = W / 2; ball.y = H / 2; ball.sp = base; trail = [];
+  const a = (Math.random() - .5) * .8;
+  ball.vx = dir * ball.sp * Math.cos(a); ball.vy = ball.sp * Math.sin(a);
+}
+function start() { ps = 0; as = 0; state = 'serve'; timer = 700; serve(Math.random() < .5 ? 1 : -1); }
+function burst(x, y, col) {
+  for (let i = 0; i < 16; i++) { const a = Math.random() * 6.283, v = 1 + Math.random() * 4; parts.push({x, y, vx:Math.cos(a) * v, vy:Math.sin(a) * v, l:1, col}); }
+}
+function point(playerScored) {
+  if (playerScored) ps++; else as++;
+  shake = 10; burst(ball.x < W / 2 ? 0 : W, ball.y, playerScored ? '#39ff9c' : '#ff4f7b');
+  if (ps >= WIN || as >= WIN) {
+    state = 'over';
+    if (ps > as && ps > best) { best = ps; try { localStorage.setItem('pong.best', best); } catch (e) {} }
+  } else { state = 'serve'; timer = 800; serve(playerScored ? 1 : -1); }
+}
+function hit(p, left) {
+  const h = Math.max(-1, Math.min(1, (ball.y - p.y) / (ph / 2)));
+  ball.sp = Math.min(ball.sp * 1.07, base * 2.6);
+  const a = h * .95;
+  ball.vx = (left ? 1 : -1) * ball.sp * Math.cos(a); ball.vy = ball.sp * Math.sin(a);
+  burst(ball.x, ball.y, left ? '#39ff9c' : '#ff4f7b'); shake = 3;
+}
+function update(dt) {
+  if (state === 'ready' || state === 'over') return;
+  if (keys.ArrowUp || keys.w) you.y -= H * .013 * dt;
+  if (keys.ArrowDown || keys.s) you.y += H * .013 * dt;
+  you.y = Math.max(ph / 2, Math.min(H - ph / 2, you.y));
+  if (state === 'serve') { timer -= dt * 16.667; if (timer <= 0) state = 'play'; return; }
+
+  // IA: sigue la bola con velocidad limitada (mejora un poco con la racha del jugador)
+  const target = ball.vx > 0 ? ball.y : H / 2, max = H * (.0058 + ps * .0004) * dt;
+  const diff = target - ai.y;
+  if (Math.abs(diff) > 12) ai.y += Math.max(-max, Math.min(max, diff));
+  ai.y = Math.max(ph / 2, Math.min(H - ph / 2, ai.y));
+
+  ball.x += ball.vx * dt; ball.y += ball.vy * dt;
+  trail.push({x:ball.x, y:ball.y}); if (trail.length > 14) trail.shift();
+  if (ball.y < ball.r) { ball.y = ball.r; ball.vy = Math.abs(ball.vy); }
+  if (ball.y > H - ball.r) { ball.y = H - ball.r; ball.vy = -Math.abs(ball.vy); }
+  if (ball.vx < 0 && ball.x - ball.r <= pX + pw && ball.x > pX - 4 && Math.abs(ball.y - you.y) < ph / 2 + ball.r) { ball.x = pX + pw + ball.r; hit(you, true); }
+  if (ball.vx > 0 && ball.x + ball.r >= aX && ball.x < aX + pw + 4 && Math.abs(ball.y - ai.y) < ph / 2 + ball.r) { ball.x = aX - ball.r; hit(ai, false); }
+  if (ball.x < -20) point(false);
+  else if (ball.x > W + 20) point(true);
+}
+function text(s, x, y, size, col, al = 'center') {
+  ctx.font = `800 ${size}px system-ui,sans-serif`; ctx.textAlign = al; ctx.fillStyle = col; ctx.fillText(s, x, y);
+}
+function draw() {
+  ctx.fillStyle = '#05060f'; ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  if (shake > 0) ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
+  ctx.strokeStyle = '#ffffff18'; ctx.lineWidth = 3; ctx.setLineDash([14, 14]);
+  ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke(); ctx.setLineDash([]);
+  const fs = Math.min(H * .2, 140);
+  text(ps, W / 2 - W * .12, H * .2, fs, '#39ff9c33'); text(as, W / 2 + W * .12, H * .2, fs, '#ff4f7b33');
+  ctx.shadowBlur = 18;
+  ctx.shadowColor = '#39ff9c'; ctx.fillStyle = '#39ff9c'; ctx.beginPath(); ctx.roundRect(pX, you.y - ph / 2, pw, ph, 7); ctx.fill();
+  ctx.shadowColor = '#ff4f7b'; ctx.fillStyle = '#ff4f7b'; ctx.beginPath(); ctx.roundRect(aX, ai.y - ph / 2, pw, ph, 7); ctx.fill();
+  trail.forEach((t, i) => { ctx.globalAlpha = i / trail.length * .35; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(t.x, t.y, ball.r * (i / trail.length), 0, 6.283); ctx.fill(); });
+  ctx.globalAlpha = 1; ctx.shadowColor = '#fff'; ctx.fillStyle = '#fff';
+  if (state !== 'ready') { ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, 6.283); ctx.fill(); }
+  ctx.shadowBlur = 0;
+  parts.forEach(p => { ctx.globalAlpha = Math.max(p.l, 0); ctx.fillStyle = p.col; ctx.fillRect(p.x, p.y, 3, 3); });
+  ctx.globalAlpha = 1; ctx.restore();
+  if (state === 'ready') {
+    ctx.fillStyle = 'rgba(5,6,15,.7)'; ctx.fillRect(0, 0, W, H);
+    text('PONG NEÓN', W / 2, H / 2 - 20, Math.min(70, W * .12), '#39ff9c');
+    text('Toca o pulsa Espacio para empezar · primero a ' + WIN, W / 2, H / 2 + 24, 18, '#cfe');
+    text('Mueve el ratón o el dedo · W/S o flechas', W / 2, H / 2 + 52, 15, '#89a');
+  } else if (state === 'over') {
+    ctx.fillStyle = 'rgba(5,6,15,.78)'; ctx.fillRect(0, 0, W, H);
+    const win = ps > as;
+    text(win ? '¡GANASTE!' : 'PERDISTE', W / 2, H / 2 - 20, Math.min(70, W * .12), win ? '#39ff9c' : '#ff4f7b');
+    text(ps + ' - ' + as + (best ? ' · mejor marcador tuyo: ' + best : ''), W / 2, H / 2 + 22, 18, '#cfe');
+    text('Toca para jugar otra vez', W / 2, H / 2 + 52, 15, '#89a');
+  }
+}
+let prev = performance.now();
+function loop(now) {
+  const dt = Math.min(34, now - prev) / 16.667; prev = now;
+  update(dt);
+  parts.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.l -= .03 * dt; });
+  parts = parts.filter(p => p.l > 0);
+  if (shake > 0) shake = Math.max(0, shake - .6 * dt);
+  draw(); requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+function act() { if (state === 'ready' || state === 'over') start(); }
+c.addEventListener('pointermove', e => { you.y = Math.max(ph / 2, Math.min(H - ph / 2, e.clientY)); });
+c.addEventListener('pointerdown', e => { you.y = Math.max(ph / 2, Math.min(H - ph / 2, e.clientY)); act(); });
+addEventListener('keydown', e => {
+  keys[e.key] = true;
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); act(); }
+  if (e.key.startsWith('Arrow')) e.preventDefault();
+});
+addEventListener('keyup', e => { keys[e.key] = false; });
+</script>
+</body>
+</html>
