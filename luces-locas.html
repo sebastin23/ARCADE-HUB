@@ -3,48 +3,317 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
 <title>CAOS TOTAL</title>
+
 <style>
-  html, body { height:100%; margin:0; background:#000; overflow:hidden; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; touch-action:none; user-select:none; -webkit-user-select:none; }
-  #screen { position:fixed; inset:0; background:#000; }
-  #gate { position:fixed; inset:0; z-index:5; background:#0a0010; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:1.5rem; }
-  #gate h1 { margin:0 0 .6rem; font-size:clamp(2rem,10vw,4.5rem); color:#ffe92b; text-shadow:3px 3px #ff2bd6, -3px -3px #00e5ff; }
-  #gate .warn { margin:.8rem 0; padding:.8rem 1rem; border:2px solid #ffe92b; border-radius:12px; color:#ffe92b; font-weight:700; max-width:30rem; }
-  #gate p { max-width:30rem; opacity:.8; margin:.3rem 0; }
-  #gate button { background:#ff2bd6; color:#fff; border:0; padding:.8rem 1.6rem; border-radius:999px; font-size:1.05rem; font-weight:700; cursor:pointer; margin-top:1.2rem; }
-  #stop { position:fixed; z-index:4; top:calc(10px + env(safe-area-inset-top, 0px)); right:10px; color:#fff; padding:.5rem 1rem; border-radius:999px; font-size:.85rem; font-weight:700; cursor:pointer; background:rgba(0,0,0,.65); border:1px solid #fff8; }
-  .hide { display:none !important; }
-</style>
-</head>
-<body>
-<div id="screen"></div>
-<button id="stop" class="hide">⏸ Parar</button>
-<div id="gate">
-  <h1>CAOS TOTAL</h1>
-  <div class="warn">⚠️ AVISO DE EPILEPSIA FOTOSENSIBLE: toda la pantalla cambia de color con luces brillantes. No la abras si tienes epilepsia o crees ser sensible a las luces. Si te mareas o ves raro, para y cierra.</div>
-  <p>Parar o Esc para congelar.</p>
-  <button id="go">Entrar</button>
-</div>
-<script>
-// Milisegundos que dura cada color. NO bajar de ~340 (más rápido = más de 3 cambios por segundo).
-const MS = 1;
-// rosa, amarillo, azul, verde, cian, naranja, blanco, rojo suave, morado, negro
-const PAL = ['#ff2bd6', '#ffe92b', '#1f3bff', '#19ff4a', '##FF0000', '#ff8a00', '#f4f4ff', '#ff5a5a', '#9b30ff', '#000000'];
-const screen = document.getElementById('screen'), gate = document.getElementById('gate'), stop = document.getElementById('stop');
-let running = false, paused = false, i = -1;
 
-function frame(now) {
-  requestAnimationFrame(frame);
-  if (!running || paused) return;
-  const k = Math.floor(now / MS) % PAL.length;
-  if (k !== i) { i = k; screen.style.background = PAL[k]; }
+html,body{
+  height:100%;
+  margin:0;
+  overflow:hidden;
+  background:#000;
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  user-select:none;
 }
-requestAnimationFrame(frame);
 
-function toggle() { paused = !paused; stop.textContent = paused ? '▶ Seguir' : '⏸ Parar'; }
-stop.onclick = toggle;
-addEventListener('keydown', e => { if (e.key === 'Escape' && running) toggle(); });
-document.getElementById('go').onclick = () => { gate.classList.add('hide'); stop.classList.remove('hide'); running = true; };
+
+/* Pantalla principal */
+#screen{
+  position:fixed;
+  inset:0;
+  overflow:hidden;
+  background:#000;
+}
+
+
+/* Capas de colores */
+.layer{
+  position:absolute;
+  inset:-50%;
+  background:conic-gradient(
+    #ff0000,
+    #ffff00,
+    #00ff00,
+    #00ffff,
+    #0000ff,
+    #ff00ff,
+    #ff0000
+  );
+  animation:spin .7s linear infinite;
+  mix-blend-mode:screen;
+  filter:blur(15px);
+}
+
+
+.layer:nth-child(2){
+  animation-duration:.35s;
+  transform:scale(1.5);
+}
+
+
+.layer:nth-child(3){
+  animation-duration:1s;
+  transform:scale(.8);
+}
+
+
+/* Giro */
+@keyframes spin{
+
+from{
+ transform:rotate(0deg) scale(1);
+}
+
+to{
+ transform:rotate(360deg) scale(1.5);
+}
+
+}
+
+
+/* Flash */
+.flash{
+ animation:flash .25s infinite;
+}
+
+
+@keyframes flash{
+
+0%{
+ filter:brightness(1);
+}
+
+50%{
+ filter:brightness(3);
+}
+
+100%{
+ filter:brightness(1);
+}
+
+}
+
+
+/* Movimiento loco */
+.shake{
+ animation:shake .12s infinite;
+}
+
+
+@keyframes shake{
+
+0%{
+ transform:translate(0,0) scale(1);
+}
+
+25%{
+ transform:translate(8px,-5px) scale(1.05);
+}
+
+50%{
+ transform:translate(-8px,6px) scale(1.1);
+}
+
+75%{
+ transform:translate(5px,8px) scale(1.05);
+}
+
+100%{
+ transform:translate(0,0) scale(1);
+}
+
+}
+
+
+
+/* Pantalla inicial */
+#gate{
+ position:fixed;
+ inset:0;
+ z-index:5;
+ background:#0a0010;
+ color:white;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+ padding:1.5rem;
+}
+
+
+#gate h1{
+ margin:0;
+ font-size:clamp(2rem,10vw,4.5rem);
+ color:#ffe92b;
+ text-shadow:
+ 3px 3px #ff2bd6,
+ -3px -3px #00e5ff;
+}
+
+
+.warn{
+ margin:1rem;
+ padding:1rem;
+ border:2px solid #ffe92b;
+ border-radius:12px;
+ color:#ffe92b;
+ font-weight:bold;
+ max-width:30rem;
+}
+
+
+button{
+
+background:#ff2bd6;
+color:white;
+border:0;
+padding:.8rem 1.6rem;
+border-radius:999px;
+font-size:1.1rem;
+font-weight:bold;
+cursor:pointer;
+
+}
+
+
+#stop{
+
+position:fixed;
+z-index:6;
+top:10px;
+right:10px;
+background:#000;
+border:1px solid white;
+}
+
+
+.hide{
+display:none;
+}
+
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div id="screen">
+
+<div class="layer"></div>
+<div class="layer"></div>
+<div class="layer"></div>
+
+</div>
+
+
+<button id="stop" class="hide">
+⏸ Parar
+</button>
+
+
+
+<div id="gate">
+
+<h1>CAOS TOTAL</h1>
+
+
+<div class="warn">
+
+⚠️ AVISO DE EPILEPSIA FOTOSENSIBLE:
+este efecto usa cambios rápidos de luz y color.
+Si te molesta, para y cierra.
+
+</div>
+
+
+<button id="go">
+ENTRAR
+</button>
+
+
+</div>
+
+
+
+<script>
+
+
+const screen=document.getElementById("screen");
+const gate=document.getElementById("gate");
+const stop=document.getElementById("stop");
+
+
+let running=false;
+let paused=false;
+
+
+
+function start(){
+
+screen.classList.add("flash");
+screen.classList.add("shake");
+
+}
+
+
+
+function pause(){
+
+paused=!paused;
+
+
+if(paused){
+
+screen.style.animationPlayState="paused";
+stop.textContent="▶ Seguir";
+
+}else{
+
+screen.style.animationPlayState="running";
+stop.textContent="⏸ Parar";
+
+}
+
+
+}
+
+
+
+document.getElementById("go").onclick=()=>{
+
+gate.classList.add("hide");
+stop.classList.remove("hide");
+
+running=true;
+
+start();
+
+};
+
+
+
+stop.onclick=pause;
+
+
+
+addEventListener("keydown",e=>{
+
+if(e.key==="Escape" && running){
+
+pause();
+
+}
+
+});
+
+
 </script>
+
+
 </body>
 </html>
