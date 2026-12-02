@@ -453,13 +453,17 @@ const handleL=cyl(scene,0.024,0.024,0.24,woodMat,0,0,0,10), handleR=cyl(scene,0.
 /* ---------- heroe ---------- */
 const hero=new THREE.Group(); scene.add(hero);
 const mSkin=stdMat(0xc58b66,0.6), mShirt=stdMat(0xe9e4d6,0.85), mShorts=stdMat(0x23303b,0.8), mShoe=stdMat(0xd8512f,0.6),
-      mHair=stdMat(0x1a1210,0.9), mBand=stdMat(0xf4c20d,0.7), mEye=stdMat(0x120d0a,0.4);
+      mHair=stdMat(0xf7dc7a,0.7), mBand=stdMat(0xf4c20d,0.7), mEye=stdMat(0x120d0a,0.4);
 const mTorsoSkin=stdMat(0xffffff,0.6,0,{map:(()=>{ const t=tex.torso(1,1); t.offset.x=0.5; return t; })()});
 const gLimb=new THREE.CylinderGeometry(0.82,1,1,12,1), gTorso=new THREE.CylinderGeometry(1,0.74,1,18,1), gSph=new THREE.SphereGeometry(1,14,10);
 const mk=(geo,mat)=>{ const m=new THREE.Mesh(geo,mat); m.castShadow=true; hero.add(m); return m; };
 const torso=mk(gTorso,mShirt), neckM=mk(gLimb,mSkin), head=mk(gSph,mSkin), hair=mk(gSph,mHair), band=new THREE.Mesh(new THREE.TorusGeometry(1,0.16,8,24),mBand);
 band.castShadow=true; hero.add(band);
 const eyeL=mk(gSph,mEye), eyeR=mk(gSph,mEye), shorts=mk(gLimb,mShorts);
+/* gafas de Pepita */
+const mGl=stdMat(0x15151a,0.4), gBox=new THREE.BoxGeometry(1,1,1), gRing=new THREE.TorusGeometry(1,0.17,8,20);
+const hairF=mk(gSph,mHair);
+const glL=mk(gRing,mGl), glR=mk(gRing,mGl), glBr=mk(gBox,mGl), glTL=mk(gBox,mGl), glTR=mk(gBox,mGl);
 const side=[-1,1], L={};
 ['thigh','shortT','shin','foot','upper','fore','delt','bicep','fist'].forEach(n=>{
   L[n]=side.map(()=>null);
@@ -498,36 +502,48 @@ function ik(root,tgt,l1,l2,hint,out){
 }
 function pose(){
   const m=clamp(S.mDisp+S.pump*0.04,0,1.1), t=S.t, air=!S.onGround;
-  const crouch=S.land>0?Math.sin(Math.min(1,S.land/0.14)*Math.PI)*0.10:0;
+  /* piernas flojas al principio de cada tanda: se nota en los primeros ~12 saltos y se va quitando */
+  const gimp=(S.mode==='over')?0:clamp(1-S.runJumps/25,0,1);   // 1 = muy torpe nada más empezar → 0 tras ~25 saltos
+  const gsway=gimp*Math.sin(t*7)*0.04*(air?0.3:1);
+  const crouch=(S.land>0?Math.sin(Math.min(1,S.land/0.14)*Math.PI)*0.10:0)*(1+3*gimp);
   const tuck=air?clamp(S.y/0.3,0,1):0;
   const lean=S.stumble*0.6+crouch*3+(air?0.05:0)+S.kiss*0.22;
   const breath=Math.sin(t*2.2)*0.006*(S.mode==='play'?0.3:1);
-  hipC.set(0,S.y+0.93-crouch-S.stumble*0.08+breath,0);
+  hipC.set(gsway,S.y+0.93-gimp*0.07-crouch-S.stumble*0.08+breath,0);
   const tl=0.56;
-  neckB.set(0,hipC.y+tl*Math.cos(lean),tl*Math.sin(lean));
+  neckB.set(gsway*1.6,hipC.y+tl*Math.cos(lean),tl*Math.sin(lean));
   /* torso */
   const rx=0.2+0.09*m, rz=0.115+0.045*m;
   placeLimb(torso,hipC,neckB,rx,rz);
   /* cabeza */
-  headC.set(0,neckB.y+0.2*Math.cos(lean*0.6)-S.stumble*0.03,neckB.z+0.2*Math.sin(lean*0.6)+0.01);
+  headC.set(neckB.x,neckB.y+0.2*Math.cos(lean*0.6)-S.stumble*0.03,neckB.z+0.2*Math.sin(lean*0.6)+0.01);
   head.position.copy(headC); head.scale.set(0.115,0.125,0.12); head.rotation.x=lean*0.5;
-  hair.position.set(headC.x,headC.y+0.03,headC.z-0.012); hair.scale.set(0.122,0.1,0.124); hair.rotation.x=lean*0.5;
+  hair.position.set(headC.x,headC.y+0.032,headC.z-0.014); hair.scale.set(0.126,0.108,0.128); hair.rotation.x=lean*0.5;
+  hairF.position.set(headC.x,headC.y+0.082,headC.z+0.07); hairF.scale.set(0.115,0.034,0.06); hairF.rotation.x=lean*0.5;   // pelo corto: flequillo pequeño
   band.position.set(headC.x,headC.y+0.035,headC.z); band.scale.set(0.118,0.118,0.118); band.rotation.x=Math.PI/2+lean*0.5;
-  eyeL.position.set(-0.042,headC.y+0.012,headC.z+0.108); eyeR.position.set(0.042,headC.y+0.012,headC.z+0.108);
+  eyeL.position.set(headC.x-0.042,headC.y+0.012,headC.z+0.108); eyeR.position.set(headC.x+0.042,headC.y+0.012,headC.z+0.108);
   eyeL.scale.set(0.014,0.014,0.014); eyeR.scale.copy(eyeL.scale);
-  tmpA.set(0,neckB.y-0.02,neckB.z); placeLimb(neckM,tmpA,headC,0.05+0.03*m);
+  /* gafas */
+  glL.position.set(headC.x-0.042,headC.y+0.012,headC.z+0.118); glR.position.set(headC.x+0.042,headC.y+0.012,headC.z+0.118);
+  glL.scale.set(0.037,0.037,0.037); glR.scale.copy(glL.scale);
+  glBr.position.set(headC.x,headC.y+0.018,headC.z+0.12); glBr.scale.set(0.02,0.006,0.006);
+  glTL.position.set(headC.x-0.114,headC.y+0.014,headC.z+0.062); glTL.scale.set(0.006,0.006,0.1);
+  glTR.position.set(headC.x+0.114,headC.y+0.014,headC.z+0.062); glTR.scale.copy(glTL.scale);
+  tmpA.set(neckB.x,neckB.y-0.02,neckB.z); placeLimb(neckM,tmpA,headC,0.05+0.03*m);
   /* shorts */
-  shorts.position.set(0,hipC.y-0.02,0); shorts.quaternion.identity(); shorts.scale.set(0.19+0.03*m,0.2,0.15+0.02*m);
+  shorts.position.set(hipC.x,hipC.y-0.02,0); shorts.quaternion.identity(); shorts.scale.set(0.19+0.03*m,0.2,0.15+0.02*m);
   /* piernas */
   for(let i=0;i<2;i++){
     const sx=side[i];
-    hipV[i].set(sx*0.11,hipC.y-0.02,0);
-    ankV[i].set(sx*0.11,S.y+0.07+tuck*0.1,-0.13*tuck);
-    ik(hipV[i],ankV[i],0.47,0.47,hintLeg,kneeV[i]);
+    hipV[i].set(sx*0.11+gsway,hipC.y-0.02,0);
+    /* con gimp: pies abiertos y temblorosos, rodillas hacia dentro, una pierna se encoge más que la otra */
+    ankV[i].set(sx*0.11+gsway+gimp*(-sx*0.06+Math.sin(t*26+i*2.1)*0.02),S.y+0.07+tuck*0.1+tuck*gimp*(i?-0.08:0.15)+(air?0:gimp*Math.max(0,Math.sin(t*6+i*Math.PI))*0.035),-0.13*tuck+gimp*tuck*(i?0.14:-0.08));
+    tmpB.set(-sx*1.1*gimp,0,1);
+    ik(hipV[i],ankV[i],0.47,0.47,tmpB,kneeV[i]);
     placeLimb(L.thigh[i],hipV[i],kneeV[i],0.075+0.055*m);
     tmpA.lerpVectors(hipV[i],kneeV[i],0.62); placeLimb(L.shortT[i],hipV[i],tmpA,0.088+0.055*m);
     placeLimb(L.shin[i],kneeV[i],ankV[i],0.05+0.035*m);
-    const f=L.foot[i]; f.position.set(ankV[i].x,ankV[i].y-0.03,ankV[i].z+0.07); f.scale.set(0.105,0.075,0.27); f.rotation.x=tuck*0.5;
+    const f=L.foot[i]; f.position.set(ankV[i].x,ankV[i].y-0.03,ankV[i].z+0.07); f.scale.set(0.105,0.075,0.27); f.rotation.x=tuck*0.5+gimp*tuck*(i?0.6:-0.6);
     if(INJ.lvl){ const ax=ankV[i].x, ay=ankV[i].y, az=ankV[i].z, k=INJ.lvl;
       INJ.m[i].position.set(ax+sx*0.012,ay+0.012,az); INJ.m[i].scale.set(0.058+0.008*k,0.04+0.006*k,0.058+0.008*k);
       INJ.g[i].position.set(ax,ay+0.085,az); INJ.g[i].scale.set(0.06+0.03*m,0.07,0.06+0.03*m);
@@ -536,7 +552,7 @@ function pose(){
   /* brazos */
   for(let i=0;i<2;i++){
     const sx=side[i];
-    shV[i].set(sx*(0.17+0.09*m),neckB.y-0.07,neckB.z);
+    shV[i].set(neckB.x+sx*(0.17+0.09*m),neckB.y-0.07,neckB.z);
     hand(sx,handV[i]);
     hintArm.set(sx*0.5,-0.5,-0.6);
     ik(shV[i],handV[i],0.31,0.30,hintArm,elbV[i]);
