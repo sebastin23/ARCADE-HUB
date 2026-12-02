@@ -1,53 +1,82 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
+
+<head>
+<meta charset="UTF-8">
 <title>CAOS FLASH TEST 123</title>
-<body style="margin:0;overflow:hidden">
+
+<style>
+
+html,body{
+    margin:0;
+    overflow:hidden;
+    width:100%;
+    height:100%;
+}
+
+#screen{
+    position:fixed;
+    inset:0;
+    background:#000000;
+}
+
+</style>
+
+</head>
+
+
+<body>
+
 
 <div id="screen"></div>
+
 
 <script>
 
 const screen = document.getElementById("screen");
 
+
 const colors = [
-"#FF0000",
-"#00FF00",
-"#0000FF",
-"#FFFF00",
-"#FF00FF",
-"#00FFFF",
-"#FFFFFF"
+
+"#FF0000", // rojo clásico
+"#00FF00", // verde
+"#0000FF", // azul
+"#FFFF00", // amarillo
+"#FF00FF", // magenta
+"#00FFFF", // cian
+"#FFFFFF", // blanco
+"#FF4500", // naranja rojo
+"#8A2BE2", // violeta
+"#39FF14", // verde neón
+"#000000", // negro
+"#000000"  // negro más frecuente
+
 ];
+
 
 let i = 0;
 
+
 function flash(){
 
-screen.style.background = colors[i];
+    screen.style.background = colors[i];
 
-i++;
+    i++;
 
-if(i >= colors.length){
-    i = 0;
-}
-
-requestAnimationFrame(flash);
+    if(i >= colors.length){
+        i = 0;
+    }
 
 }
 
-flash();
+
+// velocidad: 10 milisegundos
+setInterval(flash,10);
+
 
 </script>
 
 
-<style>
-
-#screen{
-position:fixed;
-inset:0;
-}
-
-</style>
-
 </body>
+
 </html>
