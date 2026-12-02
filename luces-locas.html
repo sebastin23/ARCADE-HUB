@@ -2,196 +2,249 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>CAOS TOTAL</title>
+<title>CAOS TOTAL0</title>
 
 <style>
 
 html,body{
-  height:100%;
-  margin:0;
-  overflow:hidden;
-  background:#000;
-  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
-  user-select:none;
+    margin:0;
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    background:#000;
+    font-family:Arial,sans-serif;
 }
 
 
-/* Pantalla principal */
 #screen{
-  position:fixed;
-  inset:0;
-  overflow:hidden;
-  background:#000;
+    position:fixed;
+    inset:0;
+    background:#ff0000;
+    overflow:hidden;
 }
 
 
-/* Capas de colores */
-.layer{
-  position:absolute;
-  inset:-50%;
-  background:conic-gradient(
-    #ff0000,
-    #ffff00,
-    #00ff00,
-    #00ffff,
-    #0000ff,
-    #ff00ff,
-    #ff0000
-  );
-  animation:spin .7s linear infinite;
-  mix-blend-mode:screen;
-  filter:blur(15px);
+/* FLASH DE COLORES */
+#screen.active{
+    animation:
+    colors .15s infinite,
+    shake .08s infinite;
 }
 
 
-.layer:nth-child(2){
-  animation-duration:.35s;
-  transform:scale(1.5);
-}
-
-
-.layer:nth-child(3){
-  animation-duration:1s;
-  transform:scale(.8);
-}
-
-
-/* Giro */
-@keyframes spin{
-
-from{
- transform:rotate(0deg) scale(1);
-}
-
-to{
- transform:rotate(360deg) scale(1.5);
-}
-
-}
-
-
-/* Flash */
-.flash{
- animation:flash .25s infinite;
-}
-
-
-@keyframes flash{
+@keyframes colors{
 
 0%{
- filter:brightness(1);
+background:#FF0000;
 }
 
-50%{
- filter:brightness(3);
-}
-
-100%{
- filter:brightness(1);
-}
-
-}
-
-
-/* Movimiento loco */
-.shake{
- animation:shake .12s infinite;
-}
-
-
-@keyframes shake{
-
-0%{
- transform:translate(0,0) scale(1);
+12%{
+background:#00FF00;
 }
 
 25%{
- transform:translate(8px,-5px) scale(1.05);
+background:#0000FF;
+}
+
+37%{
+background:#FFFF00;
 }
 
 50%{
- transform:translate(-8px,6px) scale(1.1);
+background:#FF00FF;
+}
+
+62%{
+background:#00FFFF;
 }
 
 75%{
- transform:translate(5px,8px) scale(1.05);
+background:#FFFFFF;
+}
+
+87%{
+background:#FF4500;
 }
 
 100%{
- transform:translate(0,0) scale(1);
+background:#FF0000;
 }
 
 }
 
 
 
-/* Pantalla inicial */
+/* MOVIMIENTO */
+@keyframes shake{
+
+0%{
+transform:translate(0,0) scale(1);
+}
+
+25%{
+transform:translate(10px,-10px) scale(1.05);
+}
+
+50%{
+transform:translate(-10px,10px) scale(1.1);
+}
+
+75%{
+transform:translate(8px,8px) scale(1.05);
+}
+
+100%{
+transform:translate(0,0) scale(1);
+}
+
+}
+
+
+
+/* LINEAS GLITCH */
+#screen:before{
+
+content:"";
+
+position:absolute;
+
+inset:0;
+
+background:
+
+repeating-linear-gradient(
+0deg,
+transparent 0px,
+transparent 5px,
+rgba(255,255,255,.25) 6px
+);
+
+animation:lines .1s infinite;
+
+}
+
+
+
+@keyframes lines{
+
+0%{
+transform:translateY(0);
+}
+
+100%{
+transform:translateY(20px);
+}
+
+}
+
+
+
+
+/* PANTALLA INICIAL */
+
 #gate{
- position:fixed;
- inset:0;
- z-index:5;
- background:#0a0010;
- color:white;
- display:flex;
- flex-direction:column;
- align-items:center;
- justify-content:center;
- text-align:center;
- padding:1.5rem;
+
+position:fixed;
+
+z-index:5;
+
+inset:0;
+
+background:#090012;
+
+color:white;
+
+display:flex;
+
+flex-direction:column;
+
+align-items:center;
+
+justify-content:center;
+
+text-align:center;
+
+padding:20px;
+
 }
 
 
-#gate h1{
- margin:0;
- font-size:clamp(2rem,10vw,4.5rem);
- color:#ffe92b;
- text-shadow:
- 3px 3px #ff2bd6,
- -3px -3px #00e5ff;
+h1{
+
+font-size:70px;
+
+color:#ffe900;
+
+text-shadow:
+4px 4px #ff00ff,
+-4px -4px #00ffff;
+
 }
+
 
 
 .warn{
- margin:1rem;
- padding:1rem;
- border:2px solid #ffe92b;
- border-radius:12px;
- color:#ffe92b;
- font-weight:bold;
- max-width:30rem;
+
+max-width:500px;
+
+border:2px solid yellow;
+
+padding:20px;
+
+color:yellow;
+
+font-weight:bold;
+
+border-radius:15px;
+
 }
+
 
 
 button{
 
-background:#ff2bd6;
-color:white;
+margin-top:20px;
+
+padding:15px 35px;
+
 border:0;
-padding:.8rem 1.6rem;
-border-radius:999px;
-font-size:1.1rem;
+
+border-radius:30px;
+
+background:#ff00cc;
+
+color:white;
+
+font-size:20px;
+
 font-weight:bold;
+
 cursor:pointer;
 
 }
 
 
+
 #stop{
 
 position:fixed;
-z-index:6;
-top:10px;
-right:10px;
-background:#000;
-border:1px solid white;
-}
 
+z-index:10;
 
-.hide{
+top:15px;
+
+right:15px;
+
+background:black;
+
+border:2px solid white;
+
 display:none;
+
 }
+
 
 
 </style>
@@ -202,19 +255,12 @@ display:none;
 <body>
 
 
-<div id="screen">
-
-<div class="layer"></div>
-<div class="layer"></div>
-<div class="layer"></div>
-
-</div>
+<div id="screen"></div>
 
 
-<button id="stop" class="hide">
-⏸ Parar
+<button id="stop">
+⏸ PARAR
 </button>
-
 
 
 <div id="gate">
@@ -224,9 +270,9 @@ display:none;
 
 <div class="warn">
 
-⚠️ AVISO DE EPILEPSIA FOTOSENSIBLE:
-este efecto usa cambios rápidos de luz y color.
-Si te molesta, para y cierra.
+⚠️ AVISO:
+Este efecto tiene cambios rápidos de luz y color.
+Si te molesta, deténlo.
 
 </div>
 
@@ -244,68 +290,60 @@ ENTRAR
 
 
 const screen=document.getElementById("screen");
+
 const gate=document.getElementById("gate");
+
+const go=document.getElementById("go");
+
 const stop=document.getElementById("stop");
 
 
-let running=false;
-let paused=false;
+let activo=false;
 
 
+go.onclick=()=>{
 
-function start(){
+gate.style.display="none";
 
-screen.classList.add("flash");
-screen.classList.add("shake");
+stop.style.display="block";
 
-}
+screen.classList.add("active");
 
-
-
-function pause(){
-
-paused=!paused;
-
-
-if(paused){
-
-screen.style.animationPlayState="paused";
-stop.textContent="▶ Seguir";
-
-}else{
-
-screen.style.animationPlayState="running";
-stop.textContent="⏸ Parar";
-
-}
-
-
-}
-
-
-
-document.getElementById("go").onclick=()=>{
-
-gate.classList.add("hide");
-stop.classList.remove("hide");
-
-running=true;
-
-start();
+activo=true;
 
 };
 
 
 
-stop.onclick=pause;
+stop.onclick=()=>{
+
+if(activo){
+
+screen.classList.remove("active");
+
+stop.innerHTML="▶ SEGUIR";
+
+activo=false;
+
+}else{
+
+screen.classList.add("active");
+
+stop.innerHTML="⏸ PARAR";
+
+activo=true;
+
+}
+
+};
 
 
 
-addEventListener("keydown",e=>{
+document.addEventListener("keydown",e=>{
 
-if(e.key==="Escape" && running){
+if(e.key==="Escape"){
 
-pause();
+stop.click();
 
 }
 
