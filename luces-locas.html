@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>CAOS TOTAL0</title>
+<title>CAOS TOTAL</title>
 
 <style>
 
@@ -21,62 +21,50 @@ html,body{
 #screen{
     position:fixed;
     inset:0;
-    background:#ff0000;
     overflow:hidden;
 }
 
 
-/* FLASH DE COLORES */
-#screen.active{
-    animation:
-    colors .15s infinite,
-    shake .08s infinite;
+#flash{
+    position:absolute;
+    inset:0;
 }
 
 
-@keyframes colors{
-
-0%{
-background:#FF0000;
+.glitch{
+    position:absolute;
+    inset:0;
+    background:
+    repeating-linear-gradient(
+        0deg,
+        transparent 0px,
+        transparent 4px,
+        rgba(255,255,255,.25) 5px
+    );
+    pointer-events:none;
+    animation:move 0.1s linear infinite;
 }
 
-12%{
-background:#00FF00;
+
+@keyframes move{
+
+from{
+    transform:translateY(0);
 }
 
-25%{
-background:#0000FF;
-}
-
-37%{
-background:#FFFF00;
-}
-
-50%{
-background:#FF00FF;
-}
-
-62%{
-background:#00FFFF;
-}
-
-75%{
-background:#FFFFFF;
-}
-
-87%{
-background:#FF4500;
-}
-
-100%{
-background:#FF0000;
+to{
+    transform:translateY(20px);
 }
 
 }
 
 
 
-/* MOVIMIENTO */
+.shake{
+    animation:shake .08s infinite;
+}
+
+
 @keyframes shake{
 
 0%{
@@ -84,15 +72,15 @@ transform:translate(0,0) scale(1);
 }
 
 25%{
-transform:translate(10px,-10px) scale(1.05);
+transform:translate(10px,-5px) scale(1.05);
 }
 
 50%{
-transform:translate(-10px,10px) scale(1.1);
+transform:translate(-10px,8px) scale(1.1);
 }
 
 75%{
-transform:translate(8px,8px) scale(1.05);
+transform:translate(5px,10px) scale(1.05);
 }
 
 100%{
@@ -103,46 +91,7 @@ transform:translate(0,0) scale(1);
 
 
 
-/* LINEAS GLITCH */
-#screen:before{
-
-content:"";
-
-position:absolute;
-
-inset:0;
-
-background:
-
-repeating-linear-gradient(
-0deg,
-transparent 0px,
-transparent 5px,
-rgba(255,255,255,.25) 6px
-);
-
-animation:lines .1s infinite;
-
-}
-
-
-
-@keyframes lines{
-
-0%{
-transform:translateY(0);
-}
-
-100%{
-transform:translateY(20px);
-}
-
-}
-
-
-
-
-/* PANTALLA INICIAL */
+/* MENU */
 
 #gate{
 
@@ -152,7 +101,7 @@ z-index:5;
 
 inset:0;
 
-background:#090012;
+background:#080012;
 
 color:white;
 
@@ -175,6 +124,8 @@ h1{
 
 font-size:70px;
 
+margin:0 0 20px;
+
 color:#ffe900;
 
 text-shadow:
@@ -189,15 +140,15 @@ text-shadow:
 
 max-width:500px;
 
+padding:20px;
+
 border:2px solid yellow;
 
-padding:20px;
+border-radius:15px;
 
 color:yellow;
 
 font-weight:bold;
-
-border-radius:15px;
 
 }
 
@@ -207,7 +158,7 @@ button{
 
 margin-top:20px;
 
-padding:15px 35px;
+padding:15px 40px;
 
 border:0;
 
@@ -237,15 +188,21 @@ top:15px;
 
 right:15px;
 
-background:black;
+display:none;
+
+background:#000;
 
 border:2px solid white;
-
-display:none;
 
 }
 
 
+
+.hide{
+
+display:none;
+
+}
 
 </style>
 
@@ -255,12 +212,19 @@ display:none;
 <body>
 
 
-<div id="screen"></div>
+<div id="screen">
+
+<div id="flash"></div>
+
+<div class="glitch"></div>
+
+</div>
 
 
 <button id="stop">
 ⏸ PARAR
 </button>
+
 
 
 <div id="gate">
@@ -271,7 +235,7 @@ display:none;
 <div class="warn">
 
 ⚠️ AVISO:
-Este efecto tiene cambios rápidos de luz y color.
+Este efecto tiene cambios rápidos de colores y luces.
 Si te molesta, deténlo.
 
 </div>
@@ -289,6 +253,8 @@ ENTRAR
 <script>
 
 
+const flash=document.getElementById("flash");
+
 const screen=document.getElementById("screen");
 
 const gate=document.getElementById("gate");
@@ -298,7 +264,87 @@ const go=document.getElementById("go");
 const stop=document.getElementById("stop");
 
 
-let activo=false;
+const colors=[
+
+"#FF0000",
+"#00FF00",
+"#0000FF",
+"#FFFF00",
+"#FF00FF",
+"#00FFFF",
+"#FFFFFF",
+"#FF4500",
+"#8A2BE2",
+"#39FF14"
+
+];
+
+
+let index=0;
+
+let timer;
+
+let running=false;
+
+
+
+function start(){
+
+if(running)return;
+
+running=true;
+
+
+screen.classList.add("shake");
+
+
+timer=setInterval(()=>{
+
+
+flash.style.background=colors[index];
+
+
+index++;
+
+
+if(index>=colors.length){
+
+index=0;
+
+}
+
+
+},50);
+
+
+}
+
+
+
+
+function pause(){
+
+if(!running){
+
+start();
+
+stop.textContent="⏸ PARAR";
+
+return;
+
+}
+
+
+clearInterval(timer);
+
+running=false;
+
+screen.classList.remove("shake");
+
+stop.textContent="▶ SEGUIR";
+
+}
+
 
 
 go.onclick=()=>{
@@ -307,35 +353,13 @@ gate.style.display="none";
 
 stop.style.display="block";
 
-screen.classList.add("active");
-
-activo=true;
+start();
 
 };
 
 
 
-stop.onclick=()=>{
-
-if(activo){
-
-screen.classList.remove("active");
-
-stop.innerHTML="▶ SEGUIR";
-
-activo=false;
-
-}else{
-
-screen.classList.add("active");
-
-stop.innerHTML="⏸ PARAR";
-
-activo=true;
-
-}
-
-};
+stop.onclick=pause;
 
 
 
@@ -343,11 +367,12 @@ document.addEventListener("keydown",e=>{
 
 if(e.key==="Escape"){
 
-stop.click();
+pause();
 
 }
 
 });
+
 
 
 </script>
