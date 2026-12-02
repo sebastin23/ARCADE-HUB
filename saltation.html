@@ -118,10 +118,6 @@ h2{font-family:var(--f-display);font-weight:900;font-size:40px;line-height:1;mar
       <div class="mhead"><span class="lbl">Músculo</span><b id="mTier">Flaco</b><span id="mKg">40 kg</span></div>
       <div class="bar"><div class="fill" id="mFill"></div></div>
     </div>
-    <div id="ihud">
-      <div class="mhead"><span class="lbl">Tobillos</span><b id="iTier">Sanos</b><span id="iPct" style="margin-left:auto;font-size:13px">0%</span></div>
-      <div class="bar"><div class="fill" id="iFill"></div></div>
-    </div>
   </div>
 </div>
 
@@ -136,18 +132,13 @@ h2{font-family:var(--f-display);font-weight:900;font-size:40px;line-height:1;mar
     </div>
     <div class="sec">Capítulo</div>
     <div class="chaps" id="chaps"></div>
-    <div class="ankle" id="ankleBox">
-      <div class="ahead"><span class="lbl">Tobillos</span><b id="mIn">Sanos</b><span id="mInP">0%</span></div>
-      <div class="bar"><div class="fill inj" id="mInF"></div></div>
-      <button class="ghost" id="btnHeal">Vendar tobillos · 30 monedas</button>
-    </div>
     <button class="btn wide" id="btnPlay">Saltar</button>
     <div class="row two">
       <button class="ghost" id="btnShop">Tienda y cuerdas</button>
       <button class="ghost" id="btnReset">Borrar progreso</button>
     </div>
     <details class="story"><summary>La historia</summary><p class="lore">Puerto Hierro ya no huele a mar, huele a óxido y a diésel. Eres Pepita, y tu abuelo Anselmo fue el último campeón del Torneo del Hierro: cinco minutos saltando una cuerda trenzada con cable de grúa sin pisarla una sola vez. Desapareció una noche de tormenta y dejó la cuerda colgada en el patio con una nota: <em>«La cuerda no perdona. Salta.»</em> El torneo vuelve este invierno.</p></details>
-    <p class="help"><kbd>Espacio</kbd> o toque para saltar cuando la cuerda baje. Mantén pulsado para un salto alto (lo necesitarás cuando la cuerda se duplique). Cada salto limpio te hace más fuerte; cada fallo y cada minuto de esfuerzo castigan tus tobillos.</p>
+    <p class="help"><kbd>Espacio</kbd> o toque para saltar cuando la cuerda baje. Mantén pulsado para un salto alto (lo necesitarás cuando la cuerda se duplique). Cada salto limpio te hace más fuerte.</p>
   </div>
 </div>
 
@@ -163,7 +154,6 @@ h2{font-family:var(--f-display);font-weight:900;font-size:40px;line-height:1;mar
       <div class="tile"><b id="oMus">+0%</b><span class="lbl">músculo</span></div>
       <div class="tile"><b id="oCoins">+0</b><span class="lbl">monedas</span></div>
     </div>
-    <div class="oinj"><span class="lbl">Tobillos</span><b id="oInj">Sanos</b></div>
     <p class="lore" id="oNote"></p>
     <button class="btn wide" id="btnAgain">Otra vez</button>
     <div class="row two">
@@ -225,9 +215,8 @@ let save=defSave();
 try{ const s=localStorage.getItem(KEY); if(s) Object.assign(save,JSON.parse(s)); }catch(e){}
 if(!save.mp) save.mp=save.total; if(!Array.isArray(save.own)||!save.own.length) save.own=['canamo','pepita'];
 const persist=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(save)); }catch(e){} };
-/* ---- tobillos: se lesionan con los fallos y con el tiempo de esfuerzo; se curan con el tiempo real o vendándolos ---- */
-if(typeof save.inj!=='number'||!isFinite(save.inj)) save.inj=0;
-{ const now=Date.now(), h=Math.max(0,(now-(save.injT||now))/36e5); save.inj=Math.max(0,save.inj-h*8); save.injT=now; }   // -8 % por hora real
+/* (mecánica de tobillos eliminada) */
+save.inj=0;
 const injLvl=v=>v>=70?3:v>=45?2:v>=20?1:0, INJN=['Sanos','Magullados','Heridos','Destrozados'];
 const INJMSG=['','Se te empiezan a magullar los tobillos','Tienes los tobillos heridos: saltas menos','¡Tobillos destrozados! Véndatelos o descansa'];
 /* estado del modo admin (se activa con contraseña; no se guarda) */
@@ -477,16 +466,8 @@ side.forEach((s,i)=>{
 const mBruise=stdMat(0x6a3d7c,0.7), mGauze=stdMat(0xf1ece0,0.9), mBlood=stdMat(0xa01212,0.45);
 const INJ={m:[],g:[],b:[],lvl:0};
 side.forEach((s,i)=>{ INJ.m[i]=mk(gSph,mBruise); INJ.g[i]=mk(gLimb,mGauze); INJ.b[i]=mk(gSph,mBlood); [INJ.m[i],INJ.g[i],INJ.b[i]].forEach(o=>{ o.visible=false; o.castShadow=false; }); });
-function injApply(){
-  const l=injLvl(save.inj); INJ.lvl=l;
-  mBruise.color.setHex(l>=2?0x9a2a2a:0x6a3d7c);
-  for(let i=0;i<2;i++){ INJ.m[i].visible=l>=1; INJ.g[i].visible=l>=2; INJ.b[i].visible=l>=3; }
-}
-function injAdd(v){
-  if(ADM.noinj&&v>0) return;
-  const o=injLvl(save.inj); save.inj=Math.max(0,Math.min(100,save.inj+v)); save.injT=Date.now();
-  const n=injLvl(save.inj); if(n!==o){ injApply(); if(n>o) toast(INJMSG[n]); }
-}
+function injApply(){}   // sin lesiones
+function injAdd(){}
 function setShirt(on){ S.shirt=on; torso.material=on?mShirt:mTorsoSkin; }
 
 const hipV=[new THREE.Vector3(),new THREE.Vector3()], ankV=[new THREE.Vector3(),new THREE.Vector3()], kneeV=[new THREE.Vector3(),new THREE.Vector3()],
@@ -503,7 +484,7 @@ function ik(root,tgt,l1,l2,hint,out){
 function pose(){
   const m=clamp(S.mDisp+S.pump*0.04,0,1.1), t=S.t, air=!S.onGround;
   /* piernas flojas al principio de cada tanda: se nota en los primeros ~12 saltos y se va quitando */
-  const gimp=(S.mode==='over')?0:clamp(1-S.runJumps/25,0,1);   // 1 = muy torpe nada más empezar → 0 tras ~25 saltos
+  const gimp=(S.mode==='over')?0:clamp(1-mOf(save.mp)/0.12,0,1);   // 1 = muy torpe con el músculo en 0 → 0 al dejar de ser «Flaco» (llegar a Fibrado)
   const gsway=gimp*Math.sin(t*7)*0.04*(air?0.3:1);
   const crouch=(S.land>0?Math.sin(Math.min(1,S.land/0.14)*Math.PI)*0.10:0)*(1+3*gimp);
   const tuck=air?clamp(S.y/0.3,0,1):0;
@@ -976,7 +957,6 @@ function updHud(){
   if(S.lives!==H.lives){ H.lives=S.lives; [...$('hLives').children].forEach((p,i)=>p.classList.toggle('off',i>=S.lives)); }
   const m=Math.round(S.mDisp*1000); if(m!==H.m){ H.m=m; $('mFill').style.width=(S.mDisp*100).toFixed(1)+'%'; $('mKg').textContent=kgOf(S.mDisp)+' kg'; }
   const tr=tierOf(S.mDisp); if(tr!==H.tier){ H.tier=tr; $('mTier').textContent=tr; }
-  const iv=Math.round(save.inj*10); if(iv!==H.inj){ H.inj=iv; const l=injLvl(save.inj); $('iFill').style.width=save.inj.toFixed(1)+'%'; $('iFill').style.background=['var(--ok)','#b58bd0','var(--rust)','#e03030'][l]; $('iTier').textContent=INJN[l]; $('iPct').textContent=Math.round(save.inj)+'%'; }
   const cn=CH[S.chapter].name; if(cn!==H.chap){ H.chap=cn; $('hChap').textContent=cn; }
 }
 
@@ -1000,17 +980,17 @@ function endRun(why){
   S.mode='over'; S.tangle=999; musStop(); save.runs++;
   save.best=Math.max(save.best,S.runJumps); save.bestCombo=Math.max(save.bestCombo,S.bestCombo); persist();
   setTimeout(()=>{
-    $('oJumps').textContent=S.runJumps; $('oScore').textContent=S.score; $('oCoins').textContent='+'+Math.max(0,ADM.gold?0:save.coins-(S.c0||0)); { const il=injLvl(save.inj); $('oInj').textContent=INJN[il]+' · '+Math.round(save.inj)+'%'; $('oInj').style.color=['var(--ok)','#b58bd0','var(--rust)','#e03030'][il]; } $('oCombo').textContent=S.bestCombo;
+    $('oJumps').textContent=S.runJumps; $('oScore').textContent=S.score; $('oCoins').textContent='+'+Math.max(0,ADM.gold?0:save.coins-(S.c0||0)); $('oCombo').textContent=S.bestCombo;
     const gain=Math.round((mOf(save.mp)-mOf(S.mStart))*100); $('oMus').textContent='+'+gain+'%';
     const nu=unlockedCount(); let note='';
     if(S.runJumps>0&&S.runJumps>=save.best) note='Mejor tanda hasta ahora. ';
     if(nu>S.unlocked){ note+='Capítulo desbloqueado: '+CH[nu-1].name+'. '; $('oKick').textContent='Nuevo capítulo'; $('oTitle').textContent=CH[nu-1].name; } else { $('oKick').textContent='Fin de la tanda'; $('oTitle').textContent='La cuerda te ha enganchado'; }
-    note+='Tobillos: '+INJN[injLvl(save.inj)].toLowerCase()+' ('+Math.round(save.inj)+'%). '; note+='Tu cuerpo ya marca '+kgOf(mOf(save.mp))+' kg de fuerza: '+tierOf(mOf(save.mp)).toLowerCase()+'.';
+    note+='Tu cuerpo ya marca '+kgOf(mOf(save.mp))+' kg de fuerza: '+tierOf(mOf(save.mp)).toLowerCase()+'.';
     if(S.duel){ $('oKick').textContent='Duelo del Hierro'; $('oTitle').textContent=why==='win'?'¡Ganaste al Martón!':'Gana El Martón'; } note+=' Monedas: '+save.coins+'.'; $('oNote').textContent=note; $('over').hidden=false; $('btnAgain').focus({preventScroll:true});
   },1100);
 }
 function hit(){
-  injAdd(14); persist(); if(INJ.lvl>=2) burst(0,0.12,0.05,12,1.3,0.8,0.7,0.05,0.05,-6);
+  persist();
   S.lives--; S.combo=0; S.grace=1.4; S.tangle=1.0; S.stumble=1; S.shake=1; flashRed(); play('hit');
   burst(0,0.2,0.1,18,2.4,0.7,1,0.35,0.15,-4);
   if(S.dbl.state){ S.dbl.state=0; S.dbl.next=S.runJumps+10; }
@@ -1051,12 +1031,11 @@ function wTarget(){
   return TAU/2.6;
 }
 function takeoff(){
-  S.vy=V0*(1+0.06*S.mDisp)*(1-0.10*save.inj/100); S.onGround=false; S.boost=0.17; S.buf=0; play('jump');
+  S.vy=V0*(1+0.06*S.mDisp); S.onGround=false; S.boost=0.17; S.buf=0; play('jump');
 }
 function step(dt){
   S.t+=dt;
   if(ADM.gold&&save.coins<99999999) save.coins=99999999;
-  if(S.mode==='play') injAdd(dt*0.12);   // desgaste por el tiempo saltando: ~1 % cada 8 s
   const ch=CH[S.chapter];
   /* velocidad de cuerda */
   const wt=wTarget()*ADM.slow, acc=14*dt; S.omega+=clamp(wt-S.omega,-acc*1.4,acc);
@@ -1123,13 +1102,8 @@ function refreshMenu(){
     box.appendChild(b);
   });
   $('sTotal').textContent=save.total; $('sCombo').textContent=save.bestCombo; $('sBest').textContent=save.best;
-  const l=injLvl(save.inj); $('mIn').textContent=INJN[l]; $('mInP').textContent=Math.round(save.inj)+'%';
-  const f=$('mInF'); f.style.width=save.inj.toFixed(1)+'%'; f.className='fill inj'+(l?' l'+l:'');
-  const hb=$('btnHeal'); hb.disabled=save.inj<1||save.coins<30; hb.textContent=save.inj<1?'Tobillos en forma':(save.coins<30?'Vendar · te faltan monedas ('+save.coins+'/30)':'Vendar tobillos · 30 monedas');
 }
-$('btnHeal').addEventListener('click',()=>{ if(save.inj<1||save.coins<30) return; save.coins-=30; save.inj=Math.max(0,save.inj-40); save.injT=Date.now(); injApply(); persist(); refreshMenu(); });
 function showMenu(){
-  { const now=Date.now(), h=Math.max(0,(now-(save.injT||now))/36e5); if(h>0.001){ save.inj=Math.max(0,save.inj-h*8); save.injT=now; injApply(); } }
   sel=Math.min(save.chapter||0,unlockedCount()-1); refreshMenu();
   S.mode='title'; S.cineE=null; S.tangle=0; S.grace=0; S.stumble=0; S.omega=TAU/2.6; S.runJumps=0; S.combo=0; S.lives=3; S.dbl.state=0;
   if(S.chapter!==sel||!curEnv){ S.chapter=sel; buildEnv(sel); }
@@ -1200,19 +1174,18 @@ requestAnimationFrame(frame);
   const tog=(k,label)=>`<button data-t="${k}" class="${ADM[k]?'on':''}">${label}</button>`;
   function draw(){
     pn.innerHTML=`<h3>⚡ ADMIN <button class="x" id="axc">✕</button></h3>
-    <div class="sec">Modos</div><div class="g">${tog('imm','Inmortal')}${tog('gold','Oro infinito')}${tog('noinj','Sin lesiones')}${tog('all','Todos los capítulos')}</div>
-    <div class="sec">Fuerza</div><div class="g"><button data-a="mus+">+100 músculo</button><button data-a="musmax">Titán (máx.)</button><button data-a="mus0">Flaco (0)</button><button data-a="heal">Curar tobillos</button></div>
+    <div class="sec">Modos</div><div class="g">${tog('imm','Inmortal')}${tog('gold','Oro infinito')}${tog('all','Todos los capítulos')}</div>
+    <div class="sec">Fuerza</div><div class="g"><button data-a="mus+">+100 músculo</button><button data-a="musmax">Titán (máx.)</button><button data-a="mus0">Flaco (0)</button></div>
     <div class="sec">Progreso</div><div class="g"><button data-a="j100">+100 saltos</button><button data-a="j1000">+1000 saltos</button><button data-a="shop">Desbloquear tienda</button><button data-a="coins">+10000 monedas</button></div>
     <div class="sec">Ir al capítulo</div><div class="g">${CH.map((c,i)=>`<button data-c="${i}">${i+1}. ${c.name}</button>`).join('')}</div>
     <div class="sec">Velocidad de la cuerda</div><div class="g">${[[1,'Normal'],[.75,'×0.75'],[.5,'×0.5'],[1.3,'×1.3']].map(([v,l])=>`<button data-s="${v}" class="${ADM.slow===v?'on':''}">${l}</button>`).join('')}</div>`;
     pn.querySelector('#axc').onclick=()=>pn.classList.remove('on');
-    pn.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{ const k=b.dataset.t; ADM[k]=ADM[k]?0:1; if(k==='noinj'&&ADM[k]){ save.inj=0; injApply(); } if(k==='gold'&&ADM[k]) save.coins=99999999; draw(); refresh(); });
+    pn.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{ const k=b.dataset.t; ADM[k]=ADM[k]?0:1; if(k==='gold'&&ADM[k]) save.coins=99999999; draw(); refresh(); });
     pn.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ ADM.slow=+b.dataset.s; draw(); });
     pn.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.c; ADM.all=1; pn.classList.remove('on'); startRun(i); });
     pn.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
       const a=b.dataset.a;
       if(a==='mus+') save.mp+=100; else if(a==='musmax') save.mp=Math.max(save.mp,1500); else if(a==='mus0') save.mp=0;
-      else if(a==='heal'){ save.inj=0; injApply(); }
       else if(a==='j100'){ save.total+=100; } else if(a==='j1000'){ save.total+=1000; }
       else if(a==='coins') save.coins+=10000;
       else if(a==='shop'){ ROPES.forEach(r=>{ if(!save.own.includes(r.id)) save.own.push(r.id); }); SKINS.forEach(k=>{ if(!save.own.includes(k.id)) save.own.push(k.id); }); }
