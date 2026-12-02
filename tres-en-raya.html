@@ -1,29 +1,62 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Tres en Raya</title>
 <style>
-*{box-sizing:border-box}
-html,body{height:100%;margin:0;background:#141a2e;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation;overflow:hidden}
-body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
-#score{display:flex;gap:22px;font-weight:800}#score b{font-size:1.3rem}
-#modes{display:flex;gap:8px}
-button{background:#3a4180;color:#fff;border:0;padding:.5rem 1rem;border-radius:999px;font-weight:700;cursor:pointer;font-size:.9rem}
-button.on{background:#ff6fb5}
-#b{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5vmin;width:min(92vw,calc(100vh - 230px),480px)}
-.c{aspect-ratio:1;background:#232b52;border-radius:16px;font-size:clamp(40px,16vmin,120px);font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;padding:0}
-.c.x{color:#39d9ff}.c.o{color:#ff6f91}.c.w{background:#2b6b4a}
-#st{min-height:1.4em;font-weight:800;font-size:1.1rem}
+:root{--bg:#141a2e;--panel:#1c2442;--cell:#252e5a;--cellh:#2f3a70;--x:#39d9ff;--o:#ff6f91;--win:#2b7a55;--txt:#eef1ff;--mut:#8f9bc9;--acc:#ff6fb5}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(120% 80% at 50% 0,#1f2858,var(--bg) 65%);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.app{width:min(92vw,440px);display:flex;flex-direction:column;gap:14px}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+#score{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#score div{background:var(--panel);border-radius:14px;padding:8px 6px;text-align:center}
+#score span{display:block;font-size:.8rem;color:var(--mut);font-weight:600}
+#score b{display:block;font-size:1.6rem;line-height:1.2}
+#score .t1 b{color:var(--x)}#score .t3 b{color:var(--o)}
+
+#modes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--panel);padding:4px;border-radius:14px}
+#modes button{background:transparent;padding:.6rem .3rem;border-radius:10px;font-weight:700;font-size:.9rem;color:var(--mut)}
+#modes button.on{background:var(--acc);color:#fff}
+
+#b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(100%,max(200px,calc(100vh - 300px)));width:min(100%,max(200px,calc(100dvh - 300px)));margin:0 auto}
+.c{aspect-ratio:1;background:var(--cell);border-radius:16px;padding:0;display:grid;place-items:center;transition:background .15s,opacity .2s}
+.c svg{width:58%;height:58%;overflow:visible;fill:none;stroke-width:12;stroke-linecap:round}
+.c.x svg{stroke:var(--x)}.c.o svg{stroke:var(--o)}
+.c.x path{stroke-dasharray:150;stroke-dashoffset:0;animation:dr .25s ease-out}
+.c.o circle{stroke-dasharray:176;stroke-dashoffset:0;animation:dr .3s ease-out}
+@keyframes dr{from{stroke-dashoffset:150}}
+.c.o circle{animation-name:dr2}
+@keyframes dr2{from{stroke-dashoffset:176}}
+@media(hover:hover){.c:not(.f):hover{background:var(--cellh)}}
+.c.f{cursor:default}
+.c.w{background:var(--win)}
+.done .c:not(.w){opacity:.5}
+
+#st{min-height:1.5em;text-align:center;font-weight:800;font-size:1.1rem}
+#re{background:var(--acc);padding:.8rem;border-radius:14px;font-weight:800;font-size:1rem}
+@media(prefers-reduced-motion:reduce){.c path,.c circle{animation:none!important}}
 </style></head><body>
-<div id="score"><span>Tú <b id="sx">0</b></span><span>Empates <b id="sd">0</b></span><span>IA <b id="so">0</b></span></div>
-<div id="modes"><button data-m="easy">Fácil</button><button data-m="mid">Normal</button><button data-m="imp" class="on">Imposible</button></div>
-<div id="b"></div>
-<div id="st"></div>
-<button id="re">Nueva partida</button>
+<div class="app">
+  <div id="score">
+    <div class="t1"><span>Tú (✕)</span><b id="sx">0</b></div>
+    <div class="t2"><span>Empates</span><b id="sd">0</b></div>
+    <div class="t3"><span>IA (○)</span><b id="so">0</b></div>
+  </div>
+  <div id="modes"><button data-m="easy">Fácil</button><button data-m="mid">Normal</button><button data-m="imp" class="on">Imposible</button></div>
+  <div id="b"></div>
+  <div id="st"></div>
+  <button id="re">Nueva partida</button>
+</div>
 <script>
 const $=id=>document.getElementById(id);
 const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-let b,over,mode='imp',sc={x:0,o:0,d:0},aiFirst=false,cells=[];
+const XS='<svg viewBox="0 0 100 100"><path d="M24 24L76 76M76 24L24 76"/></svg>';
+const OS='<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="28"/></svg>';
+let b,over,busy,mode='imp',sc={x:0,o:0,d:0},aiFirst=true,timer=0,cells=[];
 const bd=$('b');
-for(let i=0;i<9;i++){const c=document.createElement('button');c.className='c';c.onclick=()=>play(i);bd.appendChild(c);cells.push(c)}
+for(let i=0;i<9;i++){const c=document.createElement('button');c.className='c';c.setAttribute('aria-label','Casilla '+(i+1));c.onclick=()=>play(i);bd.appendChild(c);cells.push(c)}
+
 function res(b){for(const l of L)if(b[l[0]]&&b[l[0]]===b[l[1]]&&b[l[0]]===b[l[2]])return b[l[0]];return b.every(v=>v)?'d':null}
 function mm(b,p){
   const w=res(b);if(w==='O')return 1;if(w==='X')return -1;if(w==='d')return 0;
@@ -35,18 +68,42 @@ function aiMove(){
   const e=[...Array(9).keys()].filter(i=>!b[i]);let m;
   if(mode==='easy'||(mode==='mid'&&Math.random()<.5))m=e[Math.floor(Math.random()*e.length)];
   else{let bs=-2;for(const i of e){b[i]='O';const v=mm(b,'X');b[i]='';if(v>bs||(v===bs&&Math.random()<.4)){bs=v;m=i}}}
-  b[m]='O';draw();check();
+  b[m]='O';busy=false;draw();check();
+  if(!over)$('st').textContent='Tu turno';
 }
-function draw(){cells.forEach((c,i)=>{c.textContent=b[i]==='X'?'✕':b[i]==='O'?'○':'';c.className='c'+(b[i]==='X'?' x':b[i]==='O'?' o':'')})}
+function draw(){
+  cells.forEach((c,i)=>{
+    const v=b[i];
+    if(c.dataset.v!==v){c.dataset.v=v;c.innerHTML=v==='X'?XS:v==='O'?OS:''}
+    c.className='c'+(v?' f '+(v==='X'?'x':'o'):'');
+  });
+}
 function check(){
-  const r=res(b);if(!r)return;over=true;
-  if(r==='d'){sc.d++;$('st').textContent='Empate'}
-  else{const l=L.find(l=>b[l[0]]===r&&b[l[1]]===r&&b[l[2]]===r);l.forEach(i=>cells[i].classList.add('w'));
-    if(r==='X'){sc.x++;$('st').textContent='¡Ganaste! 🎉'}else{sc.o++;$('st').textContent='Gana la IA'}}
+  const r=res(b);if(!r)return;over=true;bd.classList.add('done');
+  if(r==='d'){sc.d++;$('st').textContent='Empate';bd.classList.remove('done')}
+  else{
+    const l=L.find(l=>b[l[0]]===r&&b[l[1]]===r&&b[l[2]]===r);l.forEach(i=>cells[i].classList.add('w'));
+    if(r==='X'){sc.x++;$('st').textContent='¡Ganaste! 🎉'}else{sc.o++;$('st').textContent='Gana la IA'}
+  }
   $('sx').textContent=sc.x;$('sd').textContent=sc.d;$('so').textContent=sc.o;
 }
-function play(i){if(over||b[i])return;b[i]='X';draw();check();if(!over)setTimeout(aiMove,250)}
-function nw(){b=Array(9).fill('');over=false;$('st').textContent='';draw();aiFirst=!aiFirst;if(aiFirst){over=true;setTimeout(()=>{over=false;aiMove()},300)}}
-document.querySelectorAll('#modes button').forEach(x=>x.onclick=()=>{document.querySelectorAll('#modes button').forEach(y=>y.classList.remove('on'));x.classList.add('on');mode=x.dataset.m;sc={x:0,o:0,d:0};['sx','sd','so'].forEach(k=>$(k).textContent=0);aiFirst=true;nw()});
+function play(i){
+  if(over||busy||b[i])return;
+  b[i]='X';draw();check();
+  if(!over){busy=true;$('st').textContent='La IA piensa…';timer=setTimeout(aiMove,320)}
+}
+function nw(){
+  clearTimeout(timer);
+  b=Array(9).fill('');over=false;busy=false;bd.classList.remove('done');draw();
+  aiFirst=!aiFirst;
+  if(aiFirst){busy=true;$('st').textContent='Empieza la IA';timer=setTimeout(aiMove,350)}
+  else $('st').textContent='Tu turno';
+}
+document.querySelectorAll('#modes button').forEach(x=>x.onclick=()=>{
+  document.querySelectorAll('#modes button').forEach(y=>y.classList.remove('on'));
+  x.classList.add('on');mode=x.dataset.m;sc={x:0,o:0,d:0};
+  ['sx','sd','so'].forEach(k=>$(k).textContent=0);
+  aiFirst=true;nw();
+});
 $('re').onclick=nw;aiFirst=true;nw();
 </script></body></html>
