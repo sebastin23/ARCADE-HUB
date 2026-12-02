@@ -31,7 +31,7 @@ window.GAMES = [
     tags: ['3D', 'Ritmo', 'Tienda'],
     desc: 'Salta la cuerda de cable de grúa en Puerto Hierro. Cada salto limpio te hace más fuerte; desbloquea cuerdas y skins.',
     controls: 'Espacio o toque para saltar · mantén para salto alto',
-    help: 'Salta cuando la cuerda baje; mantén pulsado para un salto alto (hace falta cuando la cuerda se duplica). Cada salto limpio da monedas (más si es perfecto) y músculo. Los fallos y el tiempo jugando lastiman los tobillos y reducen el salto: se curan con el tiempo real o vendándolos en el menú (30 monedas). Los capítulos se desbloquean al sumar saltos.',
+    help: 'Salta cuando la cuerda baje; mantén pulsado para un salto alto (hace falta cuando la cuerda se duplica). Cada salto limpio da monedas (más si es perfecto) y músculo. Los capítulos se desbloquean al sumar saltos.',
     colors: ['#f4c20d', '#d8512f'],
     badge: 'Nuevo'
   },
