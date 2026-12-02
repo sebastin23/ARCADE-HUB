@@ -1,356 +1,52 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CAOS TOTAL</title>
+<html>
+<body style="margin:0;overflow:hidden">
 
-<style>
-html,body{
-    margin:0;
-    padding:0;
-    overflow:hidden;
-    background:black;
-}
-
-canvas{
-    position:fixed;
-    inset:0;
-}
-
-#menu{
-    position:fixed;
-    inset:0;
-    z-index:10;
-    background:#09000f;
-    color:white;
-    display:flex;
-    flex-direction:column;
-    justify-content:center;
-    align-items:center;
-    text-align:center;
-    font-family:Arial;
-}
-
-h1{
-    font-size:70px;
-    color:#ffe900;
-    text-shadow:
-    5px 5px #ff00ff,
-    -5px -5px #00ffff;
-}
-
-p{
-    max-width:500px;
-    color:#ffff00;
-    font-weight:bold;
-}
-
-button{
-    padding:15px 40px;
-    border:0;
-    border-radius:30px;
-    background:#ff00cc;
-    color:white;
-    font-size:20px;
-    cursor:pointer;
-}
-
-</style>
-</head>
-
-<body>
-
-
-<canvas id="canvas"></canvas>
-
-
-<div id="menu">
-
-<h1>CAOS TOTAL</h1>
-
-<p>
-⚠️ Efecto con muchos colores, movimiento y flashes.
-Si te molesta, cierra la página.
-</p>
-
-<button onclick="start()">
-ENTRAR
-</button>
-
-</div>
-
-
+<div id="screen"></div>
 
 <script>
 
-const canvas=document.getElementById("canvas");
-const ctx=canvas.getContext("2d");
+const screen = document.getElementById("screen");
 
+const colors = [
+"#FF0000",
+"#00FF00",
+"#0000FF",
+"#FFFF00",
+"#FF00FF",
+"#00FFFF",
+"#FFFFFF"
+];
 
-let w,h;
+let i = 0;
 
-function resize(){
-    w=canvas.width=innerWidth;
-    h=canvas.height=innerHeight;
+function flash(){
+
+screen.style.background = colors[i];
+
+i++;
+
+if(i >= colors.length){
+    i = 0;
 }
 
-resize();
-addEventListener("resize",resize);
-
-
-
-let particles=[];
-let waves=[];
-let running=false;
-let hue=0;
-let shake=0;
-
-
-
-class Particle{
-
-constructor(){
-
-this.x=w/2;
-this.y=h/2;
-
-let angle=Math.random()*Math.PI*2;
-let speed=Math.random()*20+3;
-
-this.vx=Math.cos(angle)*speed;
-this.vy=Math.sin(angle)*speed;
-
-this.size=Math.random()*8+2;
-
-this.life=100+Math.random()*100;
-
-this.color=`hsl(${Math.random()*360},100%,50%)`;
+requestAnimationFrame(flash);
 
 }
 
-
-update(){
-
-this.x+=this.vx;
-this.y+=this.vy;
-
-this.vx*=0.98;
-this.vy*=0.98;
-
-this.life--;
-
-}
-
-
-draw(){
-
-ctx.beginPath();
-
-ctx.fillStyle=this.color;
-
-ctx.arc(
-this.x,
-this.y,
-this.size,
-0,
-Math.PI*2
-);
-
-ctx.fill();
-
-}
-
-}
-
-
-
-class Wave{
-
-constructor(){
-
-this.x=w/2;
-this.y=h/2;
-this.r=0;
-this.alpha=1;
-
-this.color=`hsl(${Math.random()*360},100%,50%)`;
-
-}
-
-
-update(){
-
-this.r+=20;
-this.alpha-=0.02;
-
-}
-
-
-draw(){
-
-ctx.beginPath();
-
-ctx.strokeStyle=this.color;
-
-ctx.globalAlpha=this.alpha;
-
-ctx.lineWidth=10;
-
-ctx.arc(
-this.x,
-this.y,
-this.r,
-0,
-Math.PI*2
-);
-
-ctx.stroke();
-
-ctx.globalAlpha=1;
-
-}
-
-}
-
-
-
-
-function explosion(){
-
-for(let i=0;i<80;i++){
-
-particles.push(new Particle());
-
-}
-
-
-waves.push(new Wave());
-
-shake=20;
-
-}
-
-
-
-function loop(){
-
-requestAnimationFrame(loop);
-
-
-if(!running)return;
-
-
-
-hue+=5;
-
-
-
-ctx.save();
-
-
-
-if(shake>0){
-
-ctx.translate(
-Math.random()*shake-shake/2,
-Math.random()*shake-shake/2
-);
-
-shake*=0.9;
-
-}
-
-
-
-ctx.fillStyle="rgba(0,0,0,0.18)";
-
-ctx.fillRect(0,0,w,h);
-
-
-
-// rotación loca
-
-ctx.translate(w/2,h/2);
-
-ctx.rotate(0.01);
-
-ctx.translate(-w/2,-h/2);
-
-
-
-particles.forEach((p,i)=>{
-
-p.update();
-p.draw();
-
-if(p.life<0)
-particles.splice(i,1);
-
-});
-
-
-
-waves.forEach((x,i)=>{
-
-x.update();
-x.draw();
-
-if(x.alpha<=0)
-waves.splice(i,1);
-
-});
-
-
-
-ctx.restore();
-
-
-
-// flash aleatorio
-
-if(Math.random()<0.08){
-
-ctx.fillStyle=
-`hsla(${hue},100%,70%,0.3)`;
-
-ctx.fillRect(0,0,w,h);
-
-}
-
-
-
-// crear explosiones
-
-if(Math.random()<0.15){
-
-explosion();
-
-}
-
-
-
-}
-
-
-
-function start(){
-
-document.getElementById("menu").style.display="none";
-
-running=true;
-
-explosion();
-
-}
-
-
-
-loop();
-
+flash();
 
 </script>
 
+
+<style>
+
+#screen{
+position:fixed;
+inset:0;
+}
+
+</style>
 
 </body>
 </html>
