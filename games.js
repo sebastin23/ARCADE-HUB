@@ -1,113 +1,240 @@
-// Catálogo de juegos. Para añadir uno nuevo:
-// 1) guarda el juego como <id>.html en la raíz
-// 2) añade un objeto a esta lista. Nada más.
-window.GAMES = [
-  {
-    id: 'pizzeria-don-marcos',
-    name: "Don Marco's Pizzería",
-    emoji: '🍕',
-    tags: ['3D', 'Terror', 'Historia'],
-    desc: 'Turno de noche en una pizzería cerrada desde 1994. Prepara tres pedidos, sigue las pistas y registra lo imposible antes de que suene el teléfono.',
-    controls: 'WASD mover · ratón mirar · E usar · R registrar · F linterna · Shift correr · M sonido · Esc pausa',
-    help: 'Coge masa (E), añade salsa y queso, y los extras que pida el ticket; hornéala 8 segundos (a los 16 se quema), ponla en la bandeja y entrégala en la caja. Cuando oigas una pista rara (pasos, teléfono, silla, ticket), busca el origen, míralo y pulsa R para registrarlo. Entrega 3 pedidos y registra 3 anomalías antes de las 6:00 sin que el estrés llegue al 100%.',
-    colors: ['#d3442e', '#e7bd78'],
-    badge: 'Mejorado'
-  },
-  {
-    id: 'turno-de-caja',
-    name: 'Turno de Caja',
-    emoji: '🛒',
-    tags: ['3D', 'Simulador'],
-    desc: 'Simulador 3D de supermercado: escanea pedidos, atiende a clientes con paciencia limitada, resuelve incidencias y repón estantes.',
-    controls: 'WASD mover · ratón mirar · F escanear · E interactuar · Shift correr · Esc pausa',
-    colors: ['#2f7d4f', '#b8ed6b'],
-    disabled: true,
-    status: 'Actualizando'
-  },
-  {
-    id: 'saltation',
-    name: 'Cuerda de Acero',
-    emoji: '🪢',
-    tags: ['3D', 'Ritmo', 'Tienda'],
-    desc: 'Salta la cuerda de cable de grúa en Puerto Hierro. Cada salto limpio te hace más fuerte; desbloquea cuerdas y skins.',
-    controls: 'Espacio o toque para saltar · mantén para salto alto',
-    help: 'Salta cuando la cuerda baje; mantén pulsado para un salto alto (hace falta cuando la cuerda se duplica). Cada salto limpio da monedas (más si es perfecto) y músculo. Los capítulos se desbloquean al sumar saltos.',
-    colors: ['#f4c20d', '#d8512f'],
-    badge: 'Nuevo'
-  },
-  {
-    id: 'fuga-3d',
-    name: 'FUGA 3D',
-    emoji: '🚔',
-    tags: ['3D', 'Conducción', 'Acción'],
-    desc: 'Huye de la policía, helicópteros, tanques y hasta Godzilla. Torreta, nitro, tráfico, power-ups, 10 modos, coches y skins.',
-    controls: 'W/S acelerar · ←/→ girar · A / clic torreta · Shift nitro · Espacio freno',
-    help: 'Huye de la policía, helicópteros y tanques. W/S aceleran, las flechas giran, A o clic usa la torreta, Shift da nitro y Espacio frena. Hay 10 modos, coches y skins. Usa el nitro para salir de apuros y la torreta para quitarte perseguidores.',
-    colors: ['#ff3b5c', '#ffc53a'],
-    badge: 'Destacado'
-  },
-  {
-    id: 'neon-buggy',
-    name: 'Neón Buggy Infinito',
-    emoji: '🏎️',
-    img: 'neon-buggy-icono.png',
-    tags: ['3D', 'Conducción', 'Arcade'],
-    desc: 'Viaja desde Villapeña huyendo de un monstruo gigante: Burgos, Madrid, Valencia (¡DANA!) y Marruecos. Pasos de cebra, abuelitas, cinemáticas, garaje y Pase Neón. ¡Turbo infinito!',
-    controls: 'A/D girar · W turbo ∞ · S frenar · Espacio voltereta en el aire · botones en móvil',
-    help: 'Mantén W (turbo) y esquiva muros y coches; las rampas te hacen volar y con Espacio haces volteretas en el aire. Recoge monedas y rompe cajas para comprar coches y subir el Pase Neón (se desliza desde abajo). Modo online: reto diario con tablas de distancia y oro, amigos, carreras con código de sala o al azar. En Ajustes hay tutorial, volumen, calidad, sensibilidad y contador de FPS. Si creas contraseña, tu progreso se guarda en la nube.',
-    colors: ['#ff2bd6', '#19f2ff'],
-    badge: 'Nuevo'
-  },
-  {
-    id: 'orbe-runner',
-    name: 'Orbe Runner 3D',
-    emoji: '🔶',
-    tags: ['3D', 'Plataformas'],
-    desc: 'Salta entre islas flotantes, recoge monedas, pisa enemigos y llega al portal sin caer a la lava.',
-    controls: 'WASD mover · Espacio saltar (doble) · Shift dash · Q/E o arrastrar: cámara',
-    help: 'Salta entre islas flotantes con doble salto (Espacio) y dash (Shift). Los pads verdes dan súper salto, pisa a los enemigos rojos desde arriba, ojo con las plataformas móviles y no caigas a la lava. Recoge monedas y llega al portal.',
-    colors: ['#ff7a1a', '#ffd400']
-  },
-  {
-    id: 'demolicion-3d',
-    name: 'Demolición 3D',
-    emoji: '💥',
-    tags: ['3D', 'Físicas', 'Puzles'],
-    desc: 'Derriba las estructuras con tu cañón y destruye todas las bolas rojas. Munición normal, pesada y bombas.',
-    controls: 'Ratón apuntar · mantén clic para cargar y suelta · 1/2/3 munición',
-    help: 'Derriba muros y torres para alcanzar los barriles de pólvora y destruye todas las bolas rojas. Mantén clic para cargar la potencia y suelta para disparar; 1, 2 y 3 cambian entre munición normal, pesada y bombas. Apunta a la base de las estructuras para que caigan.',
-    colors: ['#ff5a1f', '#8fcfff']
-  },
-  {
-    id: 'pelotation',
-    name: 'Pelotation',
-    emoji: '🧱',
-    tags: ['3D', 'Sandbox', 'Físicas'],
-    desc: 'Sandbox de físicas en primera persona: dispara bolas, construye estructuras, haz explosiones y cambia la gravedad. Sin objetivos.',
-    controls: 'WASD mover · ratón mirar · clic/Espacio usar · 1-5 herramientas · G gravedad · R limpiar',
-    help: 'Es un sandbox sin objetivos. Elige herramienta con 1-5 (bola, bola pesada, poner caja, explosión, borrar), levanta estructuras con M, P, U, O e I, cambia la gravedad con G y el tiempo con T, y limpia todo con R. Las cajas no tienen límite, pero con miles puede ir lento.',
-    colors: ['#3a8dde', '#87b5e0']
-  },
-  {
-    id: 'snake',
-    name: 'Snake 2025',
-    emoji: '🐍',
-    tags: ['2D', 'Arcade'],
-    desc: 'El clásico de la serpiente con tienda, oro y mejoras.',
-    controls: 'Flechas / WASD o deslizar el dedo',
-    help: 'Come manzanas para crecer y ganar oro, y gástalo en skins y mejoras en la tienda. Evita chocarte contigo. Ojo: el juego tiene un cuadro de códigos secretos y escribir códigos incorrectos acarrea sanciones; el asistente no da esos códigos.',
-    img: 'snake-icono.webp',
-    colors: ['#4CAF50', '#1b5e20']
-  },
-  {
-    id: 'survival-shooter',
-    name: 'Survival Shooter',
-    emoji: '🔫',
-    tags: ['2D', 'Disparos', 'Supervivencia'],
-    desc: 'Sobrevive a oleadas de enemigos y jefes, sube de nivel y mejora tu equipo en la tienda.',
-    controls: 'Mando o teclado · Q bomba · E ataque cruz · C cofre · L cofre legendario',
-    help: 'Sobrevive a las oleadas y a los jefes, sube de nivel y elige mejoras (si no las necesitas, pulsa Continuar). P o Esc pausan. Q lanza bomba, E ataque en cruz, C abre cofre y L cofre legendario. Compra equipo en la tienda. En el menú hay Configuraciones: números de daño, vibración de pantalla, FPS y color del menú.',
-    img: 'survival-logo.webp',
-    colors: ['#7b2cff', '#00e5ff']
-  }
-];
+<!doctype html>
+<html lang="es">
+<head>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%95%B9%EF%B8%8F%3C/text%3E%3C/svg%3E">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#100d0b">
+  <meta name="description" content="Turno de noche: prepara tres pedidos, sigue las pistas y registra lo imposible en una pizzería cerrada desde 1994.">
+  <title>Don Marco’s Pizzería — Turno de noche</title>
+  <style>
+    :root{color-scheme:dark;--ink:#f1eadc;--muted:#b3a99a;--red:#d3442e;--gold:#e7bd78;--panel:#171411eF;--line:#ffffff24}
+    *{box-sizing:border-box}html,body{height:100%;margin:0;background:#100d0b;color:var(--ink);font-family:Arial,Helvetica,sans-serif;overflow:hidden}body{user-select:none}canvas{display:block;position:fixed;inset:0}
+    button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+    .overlay{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(110deg,rgba(8,7,6,.94),rgba(8,7,6,.64) 58%,rgba(8,7,6,.38)),radial-gradient(ellipse at 82% 56%,transparent 0,rgba(0,0,0,.62) 85%);backdrop-filter:blur(2px)}
+    .intro{width:min(1120px,100%);display:grid;grid-template-columns:minmax(0,1.35fr) minmax(270px,.65fr);gap:clamp(28px,7vw,90px);align-items:end}.eyebrow,.kicker{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);font-weight:700}.brand{font-size:clamp(13px,1.5vw,17px);letter-spacing:.16em;color:#f4ddba;margin:14px 0 28px}.intro h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(48px,9vw,108px);line-height:.86;letter-spacing:-.06em;margin:0;max-width:700px}.intro h1 span{color:var(--red);font-style:italic}.subtitle{max-width:550px;color:#d1c5b3;font-family:Georgia,serif;font-size:clamp(17px,2vw,22px);line-height:1.55;margin:27px 0 28px}.story{max-width:570px;padding-left:15px;border-left:1px solid #d3442e80;color:#b8aea0;font-size:13px;line-height:1.8}.story b{color:#f0e3cf;font-weight:500}
+    .sidecard{border:1px solid var(--line);background:linear-gradient(145deg,#211b16e8,#11100ee8);padding:24px 24px 20px;box-shadow:0 20px 70px #0007}.sidecard h2{font:400 22px Georgia,serif;margin:8px 0 20px}.mission{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:12px 0;border-top:1px solid #ffffff12;font-size:13px;line-height:1.45;color:#d5cbbb}.num{font:12px Georgia,serif;color:var(--red);padding-top:2px}.control-list{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 18px}.key{border:1px solid #ffffff2a;background:#ffffff08;color:#e8dfd2;padding:6px 8px;font-size:10px;letter-spacing:.05em}.loading{margin:23px 0 10px;display:flex;justify-content:space-between;color:#a79b8c;font-size:10px;letter-spacing:.14em;text-transform:uppercase}.bar{height:2px;background:#ffffff20}.bar i{display:block;width:0;height:100%;background:var(--red);transition:width .2s ease}.primary{width:100%;margin-top:19px;padding:15px 16px;background:var(--red);border:1px solid #f5735d;color:white;font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;transition:background .2s,transform .2s}.primary:hover:not(:disabled){background:#ed593f;transform:translateY(-1px)}.primary:disabled{opacity:.4;cursor:wait}.fine{font-size:10px;color:#8c8276;line-height:1.5;margin:13px 0 0}.hidden{display:none!important}
+    #hud{position:fixed;inset:0;z-index:2;pointer-events:none;display:none}.topline{position:absolute;top:max(22px,env(safe-area-inset-top));left:26px;right:26px;display:flex;justify-content:space-between;align-items:flex-start;text-shadow:0 2px 8px #000}.clockbox,.stressbox,.orderbox{background:#100d0bbd;border:1px solid #ffffff1c;backdrop-filter:blur(7px)}.clockbox{padding:12px 16px;min-width:130px}.clock{font:25px Georgia,serif;letter-spacing:.03em}.shiftlabel{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#b8a78f;margin-top:4px}.stressbox{width:160px;padding:11px 12px}.stressrow{display:flex;justify-content:space-between;font-size:10px;color:#c4b9a9}.stressbar{height:3px;background:#ffffff22;margin-top:9px}.stressfill{height:100%;width:0;background:var(--gold);transition:width .5s,background .5s}.batterybox{position:absolute;top:88px;left:26px;width:160px;padding:9px 12px;background:#100d0bbd;border:1px solid #ffffff1c;color:#c4b9a9;font-size:9px;letter-spacing:.12em;display:flex;justify-content:space-between;flex-wrap:wrap;gap:7px}.batterybar{height:3px;background:#ffffff22;width:100%}.batterybar i{display:block;height:100%;width:100%;background:#d5d0ab;transition:width .3s}.orderbox{width:min(245px,32vw);padding:13px 15px;border-left:2px solid var(--red);font-size:12px;line-height:1.5}.orderbox .kicker{font-size:9px}.ordername{font:18px Georgia,serif;margin:4px 0}.orderhint{color:#bdb2a3;font-size:11px}.cross{position:absolute;left:50%;top:50%;width:8px;height:8px;transform:translate(-50%,-50%);border:1px solid #ffffff9a;border-radius:50%;box-shadow:0 0 7px #000}.prompt{position:absolute;left:50%;bottom:19%;transform:translateX(-50%);background:#100d0bd9;border:1px solid #ffffff30;padding:11px 15px;color:#f4e3c4;font-size:12px;letter-spacing:.04em;white-space:nowrap}.prompt kbd{padding:3px 6px;background:var(--red);color:white;margin-right:8px}.missionhud{position:absolute;bottom:22px;left:26px;padding:12px 14px;background:#100d0bba;border:1px solid #ffffff18;min-width:240px;font-size:11px;line-height:1.8;color:#d7cbbb}.missionhud strong{font-size:9px;letter-spacing:.17em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:4px}.missiondone{text-decoration:line-through;color:#8e887c}.message{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);max-width:min(600px,85vw);background:#120f0de8;padding:12px 18px;border:1px solid #ffffff24;color:#f1e5d1;text-align:center;font:15px Georgia,serif;opacity:0;transition:opacity .2s}.message.show{opacity:1}.help{position:absolute;right:26px;bottom:24px;color:#c7bba9a8;font-size:10px;text-align:right;line-height:1.7}.vignette{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at center,transparent 40%,#000a 120%);opacity:.45;transition:opacity .3s}
+    .paper{width:min(540px,100%);background:#e9dfc8;color:#33281c;padding:clamp(25px,5vw,48px);box-shadow:0 20px 100px #000a;transform:rotate(-.5deg)}.paper .kicker{color:#9e3928}.paper h2{font:32px Georgia,serif;margin:12px 0}.paper p{font:16px/1.7 Georgia,serif}.paper button{border:0;background:#30251c;color:#fff;padding:11px 18px;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+    .endcard{max-width:620px;width:100%;text-align:center;padding:42px 34px;background:#171411f2;border:1px solid #ffffff2b;box-shadow:0 28px 90px #000a}.endcard h2{font:clamp(36px,7vw,64px) Georgia,serif;margin:12px 0}.endcard p{color:#c2b7a7;line-height:1.7;font-size:14px}.stats{display:flex;justify-content:center;gap:34px;margin:24px 0;color:#dbcfbe;font-size:12px}.stats b{display:block;font:27px Georgia,serif;color:var(--gold);margin-bottom:4px}
+    @media(max-width:760px){.overlay{align-items:flex-start;overflow:auto;padding:22px}.intro{grid-template-columns:1fr;gap:25px;margin:auto}.brand{margin:10px 0 20px}.intro h1{font-size:clamp(48px,14vw,78px)}.subtitle{margin:18px 0}.story{font-size:12px}.sidecard{padding:18px}.sidecard h2{margin-bottom:10px}.mission{padding:8px 0}.topline{left:12px;right:12px;top:12px;display:grid;grid-template-columns:auto 1fr;gap:8px}.clockbox{min-width:0;padding:8px 10px}.clock{font-size:21px}.stressbox{justify-self:end;width:126px;padding:8px}.orderbox{grid-column:1/-1;justify-self:end;width:min(230px,68vw);padding:9px 11px}.missionhud{left:12px;bottom:12px;min-width:0;font-size:10px}.batterybox{top:168px;left:12px;right:auto;width:126px}.help{right:12px;bottom:13px;font-size:9px}.prompt{bottom:21%;font-size:11px}.message{bottom:14%;font-size:13px}.stats{gap:20px}}
+    #jump{position:fixed;inset:0;z-index:9;display:none;pointer-events:none;background:radial-gradient(circle at 50% 45%,#ff2a12 0,#5a0a05 38%,#000 75%)}#jump.on{display:block;animation:jshake .08s infinite}#jump::before,#jump::after{content:"";position:absolute;top:36%;width:11vmin;height:11vmin;border-radius:50%;background:#fff6d8;box-shadow:0 0 60px 30px #ffe38a}#jump::before{left:30%}#jump::after{right:30%}@keyframes jshake{0%{transform:translate(-8px,6px) scale(1.04)}50%{transform:translate(9px,-7px) scale(1.08)}100%{transform:translate(-5px,-6px) scale(1.04)}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <div id="jump"></div>
+  <div class="vignette" id="vignette"></div>
+  <section class="overlay" id="loading" aria-label="Introducción del juego">
+    <div class="intro">
+      <div>
+        <div class="eyebrow">Una historia interactiva · Noche 01</div>
+        <div class="brand">DON MARCO’S <span style="color:#d3442e">PIZZERÍA</span></div>
+        <h1>Turno<br><span>de noche.</span></h1>
+        <p class="subtitle">Tres pedidos. Una noche que se repite.</p>
+        <p class="story">En 1994, un repartidor desapareció después de entregar una pizza a la <b>mesa seis</b>. El local solo tiene cinco mesas. Desde entonces, cada turno empieza a las 00:13. Sigue las recetas, escucha las pistas y registra cualquier cambio antes de que el teléfono vuelva a sonar.</p>
+      </div>
+      <aside class="sidecard">
+        <div class="kicker">Parte de trabajo · firmado por Marco</div>
+        <h2>El turno de las 00:13</h2>
+        <div class="mission"><span class="num">01</span><span>Completa <b>3 tickets</b>: masa, salsa, queso, ingredientes del ticket, horno, bandeja y entrega.</span></div>
+        <div class="mission"><span class="num">02</span><span>Si algo cambia, <b>mira la anomalía y pulsa R</b>. La mesa seis no existe.</span></div>
+        <div class="mission"><span class="num">03</span><span>La linterna ayuda a revisar rincones; la paciencia y el horno no esperan.</span></div>
+        <div class="kicker" style="margin-top:20px">Controles</div>
+        <div class="control-list"><span class="key">W A S D · MOVER</span><span class="key">RATÓN · MIRAR</span><span class="key">E · USAR</span><span class="key">R · REGISTRAR</span><span class="key">F · LINTERNA</span><span class="key">SHIFT · CORRER</span><span class="key">M · SONIDO</span><span class="key">ESC · PAUSA</span></div>
+        <div class="loading"><span id="loadtext">Preparando el local</span><span id="loadpct">0%</span></div><div class="bar"><i id="loadbar"></i></div>
+        <button class="primary" id="start" disabled>Esperando al local…</button>
+        <p class="fine">Recomendado: ordenador y auriculares. Mantén el cursor en el juego; pulsa ESC para pausar.</p>
+      </aside>
+    </div>
+  </section>
+  <section class="overlay hidden" id="pause" aria-label="Juego en pausa"><div class="endcard"><div class="kicker">Turno detenido</div><h2>Respira.</h2><p>La pizzería espera. Pulsa continuar para volver al turno.</p><button class="primary" id="resume">Continuar turno</button><button class="primary" id="restart" style="background:#25201b;border-color:#51483e">Reiniciar noche</button></div></section>
+  <section class="overlay hidden" id="note" aria-label="Nota encontrada"><div class="paper"><div class="kicker">Archivo de Don Marco</div><h2 id="note-title">Nota</h2><p id="note-copy"></p><button id="close-note">Guardar y volver</button></div></section>
+  <section class="overlay hidden" id="ending" aria-live="polite"><div class="endcard"><div class="kicker" id="end-kicker">Fin del turno</div><h2 id="end-title">6:00 AM</h2><p id="end-copy"></p><div class="stats"><div><b id="end-pizzas">0/5</b>pizzas</div><div><b id="end-reports">0/3</b>anomalías</div><div><b id="end-rating">—</b>calma</div></div><button class="primary" id="again">Volver a intentarlo</button></div></section>
+  <div id="hud" aria-live="off">
+    <div class="topline"><div class="clockbox"><div class="clock" id="clock">12:13 AM</div><div class="shiftlabel">Turno de noche · N.º 01</div></div><div class="stressbox"><div class="stressrow"><span>ESTRÉS</span><span id="stresslabel">ESTABLE</span></div><div class="stressbar"><div class="stressfill" id="stressfill"></div></div></div><div class="orderbox" id="orderbox"><div class="kicker" id="order-kicker">Ticket 0 / 3</div><div class="ordername" id="ordername">Esperando llamada…</div><div class="orderhint" id="orderhint">El primer cliente llegará a las 00:13.</div></div></div><div class="batterybox"><span>LINTERNA</span><span id="batterylabel">F · CARGADA</span><div class="batterybar"><i id="batteryfill"></i></div></div>
+    <div class="cross" aria-hidden="true"></div><div class="prompt hidden" id="prompt"><kbd>E</kbd><span id="prompttext"></span></div>
+    <div class="missionhud"><strong>Parte de trabajo</strong><div id="mission-pizzas">○ Tickets · 0/3</div><div id="mission-anomalies">○ Cambios registrados · 0/3</div></div>
+    <div class="message" id="message" role="status" aria-live="polite"></div><div class="help">WASD · mover &nbsp; SHIFT · correr<br>E · usar &nbsp; R · registrar &nbsp; F · linterna &nbsp; M · sonido</div>
+  </div>
+  <script src="registro-errores.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
+  <script>
+  (()=>{
+    const $=id=>document.getElementById(id), rand=Math.random, V=THREE.Vector3;
+    const loading=$('loading'), startButton=$('start'), progressBar=$('loadbar');
+    const tips=['La masa, la salsa y el queso van antes del horno.','El horno tarda 8 segundos. Si la dejas 16, queda carbonizada.','No todo lo que se mueve es una anomalía. Mira bien antes de reportar.','Si suena el teléfono, la anomalía ya está dentro del local.'];
+    let load=0, tipIndex=0;
+    const loadingTimer=setInterval(()=>{load=Math.min(100,load+8+rand()*17);$('loadpct').textContent=Math.floor(load)+'%';progressBar.style.width=load+'%';if(load>=100){clearInterval(loadingTimer);$('loadtext').textContent='Local listo';startButton.disabled=false;startButton.textContent='Entrar al turno';}else if(Math.floor(load/25)!==tipIndex){tipIndex=Math.floor(load/25);$('loadtext').textContent=tips[Math.min(tipIndex,tips.length-1)];}},160);
+    if(!window.THREE){clearInterval(loadingTimer);$('loadtext').textContent='No se pudo cargar el motor 3D';startButton.disabled=true;startButton.textContent='Comprueba tu conexión';return;}
+    const scene=new THREE.Scene();scene.background=new THREE.Color(0x17120e);scene.fog=new THREE.FogExp2(0x17120e,.037);
+    const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.08,65);camera.position.set(1.1,1.66,4.7);camera.rotation.order='YXZ';scene.add(camera);
+    const torchTarget=new THREE.Object3D();torchTarget.position.set(0,0,-1);camera.add(torchTarget);const torch=new THREE.SpotLight(0xffe8c6,0,8,Math.PI/6,.55,1.5);torch.position.set(.05,-.03,.04);torch.target=torchTarget;camera.add(torch);
+    const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.98;document.body.prepend(renderer.domElement);
+    addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));});
+    const std=(color,roughness=.82,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+    const colliders=[],targets=[],lights=[],occluders=[];
+    function box(w,h,d,color,x,y,z,material=null,collision=false,parent=scene){const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material||std(color));mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);occluders.push(mesh);if(collision)colliders.push({minX:x-w/2-.22,maxX:x+w/2+.22,minZ:z-d/2-.22,maxZ:z+d/2+.22});return mesh;}
+    function cylinder(rTop,rBottom,h,color,x,y,z,parent=scene,segments=24){const mesh=new THREE.Mesh(new THREE.CylinderGeometry(rTop,rBottom,h,segments),std(color));mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;}
+    function sphere(radius,color,x,y,z,parent=scene,segments=16){const mesh=new THREE.Mesh(new THREE.SphereGeometry(radius,segments,12),std(color));mesh.position.set(x,y,z);mesh.castShadow=true;parent.add(mesh);return mesh;}
+    function texture(draw,size=256){const c=document.createElement('canvas');c.width=c.height=size;const ctx=c.getContext('2d');draw(ctx,size);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t;}
+    const tileTexture=texture((c,s)=>{c.fillStyle='#b9a58a';c.fillRect(0,0,s,s);for(let y=0;y<s;y+=32){for(let x=0;x<s;x+=32){c.fillStyle=((x+y)/32)%2?'#372c24':'#48382b';c.fillRect(x+1,y+1,30,30);c.fillStyle='#9a8062';c.fillRect(x+3,y+3,26,1);}}for(let i=0;i<380;i++){c.fillStyle=`rgba(30,20,12,${rand()*.14})`;c.fillRect(rand()*s,rand()*s,1+rand()*4,1+rand()*3);}});
+    const plasterTexture=texture((c,s)=>{c.fillStyle='#765846';c.fillRect(0,0,s,s);for(let i=0;i<5000;i++){const v=rand()>.55?255:0;c.fillStyle=`rgba(${v},${v*.83},${v*.62},${rand()*.06})`;c.fillRect(rand()*s,rand()*s,1+rand()*7,1+rand()*4);}});
+    tileTexture.repeat.set(8,7);plasterTexture.repeat.set(5,2);
+    const floor=new THREE.Mesh(new THREE.PlaneGeometry(16,14),new THREE.MeshStandardMaterial({map:tileTexture,roughness:.63}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+    const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(16,14),std(0x30271f));ceiling.rotation.x=Math.PI/2;ceiling.position.y=3.6;scene.add(ceiling);
+    const wallMat=new THREE.MeshStandardMaterial({map:plasterTexture,roughness:.96});
+    box(16,3.6,.24,0x70533f,0,1.8,-7,wallMat);box(.24,3.6,14,0x634936,-8,1.8,0,wallMat);box(.24,3.6,14,0x634936,8,1.8,0,wallMat);
+    box(16,.14,.22,0x33261e,0,.12,-6.82);box(.22,.14,14,0x33261e,-7.82,.12,0);box(.22,.14,14,0x33261e,7.82,.12,0);
+    for(let x=-6;x<=6;x+=3)box(.16,.14,14,0x3b2b20,x,3.43,0);
+    // Kitchen pass, timber counter and open oven.
+    box(5.9,.18,1.05,0x4b3426,-4.55,.95,-3.95,null,true);box(5.9,.78,1.05,0x563b2a,-4.55,.45,-3.95,null,true);
+    box(5.95,.07,.08,0xa07a54,-4.55,1.06,-3.42);box(5.7,.07,.07,0x9a7755,-4.55,.15,-4.48);
+    box(1.5,1.15,1.1,0x31302c,-6.35,.61,-2.55,null,true);box(1.18,.72,.07,0x171819,-6.35,.7,-1.98);box(1.04,.53,.05,0x5a2517,-6.35,.7,-1.93);
+    const ovenGlow=new THREE.PointLight(0xff7624,0,3.5,2);ovenGlow.position.set(-6.35,.85,-1.82);scene.add(ovenGlow);
+    const ovenLamp=sphere(.055,0x24211d,-5.73,1.16,-2.53);ovenLamp.material.emissive=new THREE.Color(0x000000);
+    // Ingredients and prep pieces: each gets a real raycast target.
+    const doughMesh=cylinder(.28,.3,.055,0xd2b07c,-6.55,1.1,-3.88,scene,36);doughMesh.scale.z=.84;
+    const sauceBowl=cylinder(.18,.21,.14,0x8c3527,-5.43,1.1,-3.88,scene);cylinder(.145,.15,.09,0x5b2018,-5.43,1.18,-3.88,scene);
+    const cheeseBowl=cylinder(.18,.21,.14,0xc4a464,-4.36,1.1,-3.88,scene);for(let i=0;i<8;i++)sphere(.025,0xf0d99d,-4.48+rand()*.23,1.2,-3.98+rand()*.2);
+    const pepperBowl=cylinder(.18,.21,.14,0x8f3b2d,-3.3,1.1,-3.88,scene);for(let i=0;i<5;i++){const p=cylinder(.04,.04,.02,0xc44832,-3.42+rand()*.24,1.2,-3.98+rand()*.2);p.rotation.x=Math.PI/2;}
+    const basilBowl=cylinder(.18,.21,.14,0x526343,-2.55,1.1,-3.88,scene);for(let i=0;i<5;i++){const leaf=sphere(.04,0x6e8751,-2.65+rand()*.2,1.2,-3.98+rand()*.2);leaf.scale.set(1.6,.3,.6);}
+    const trash=box(.38,.62,.38,0x25312a,-1.85,.37,-3.9,null,true);box(.42,.06,.42,0x3e4a40,-1.85,.7,-3.9);
+    const pizza=new THREE.Group();camera.add(pizza);pizza.position.set(.29,-.34,-.64);pizza.rotation.x=.45;
+    const holdingHand=new THREE.Group();camera.add(holdingHand);holdingHand.position.set(.3,-.5,-.5);holdingHand.visible=false;box(.18,.14,.16,0x56382b,0,-.04,0,null,false,holdingHand);sphere(.1,0xc99a73,0,.09,-.01,holdingHand,16);
+    const pizzaBase=cylinder(.18,.18,.034,0xd0a366,0,0,0,pizza,32);const pizzaSauce=cylinder(.155,.155,.009,0xa93826,0,.021,0,pizza,32);const pizzaCheese=cylinder(.145,.145,.01,0xe8ce83,0,.029,0,pizza,32);const pepperPieces=[];for(let i=0;i<7;i++){const p=cylinder(.025,.025,.008,0x9b3023,Math.cos(i*.9)*.09,.04,Math.sin(i*.9)*.09,pizza,12);pepperPieces.push(p);}const basilPieces=[];for(let i=0;i<5;i++){const leaf=sphere(.018,0x527344,Math.cos(i*1.25)*.09,.041,Math.sin(i*1.25)*.09,pizza,10);leaf.scale.set(1.5,.28,.55);basilPieces.push(leaf);}pizza.visible=false;
+    const plateMesh=cylinder(.3,.31,.035,0xd7d0c0,-1.1,1.1,-.9,scene,36);
+    // Service counter, register, coffee cup and wall menu.
+    box(2.7,.8,.75,0x493225,-1.15,.42,-.66,null,true);box(2.8,.11,.85,0x6e4a31,-1.15,.89,-.66,null,true);
+    const register=box(.45,.22,.32,0x202423,-1.82,1.05,-.62);register.rotation.x=-.12;box(.39,.03,.23,0x52685a,-1.82,1.18,-.65);
+    cylinder(.075,.09,.16,0xd9d2c0,-.6,1.04,-.65);cylinder(.058,.06,.03,0x35231a,-.6,1.135,-.65);
+    const menuTexture=texture((c,s)=>{c.fillStyle='#eee3c9';c.fillRect(0,0,s,s);c.fillStyle='#3c261b';c.font='bold 23px Georgia';c.fillText('PIZZA',22,42);c.fillStyle='#9a3827';c.fillRect(20,55,210,3);c.fillStyle='#49382a';c.font='15px Georgia';['MARGHERITA  ·  12','PEPPERONI    ·  14','LA CASA       ·  16','CAFÉ             ·   4'].forEach((t,i)=>c.fillText(t,22,94+i*35));});
+    const menu=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.9),new THREE.MeshBasicMaterial({map:menuTexture}));menu.position.set(-1.1,2.33,-6.82);scene.add(menu);
+    // Cartel de neón con parpadeo.
+    const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=160;const sc=signCanvas.getContext('2d');sc.fillStyle='#120a08';sc.fillRect(0,0,512,160);sc.strokeStyle='#ff4a2e';sc.lineWidth=5;sc.shadowColor='#ff3a1f';sc.shadowBlur=18;sc.strokeRect(10,10,492,140);sc.fillStyle='#ffb09a';sc.textAlign='center';sc.font='bold 60px Georgia';sc.fillText("DON MARCO'S",256,86);sc.font='italic 26px Georgia';sc.fillText('Pizzería · desde 1987',256,130);
+    const signMat=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(signCanvas)});const sign=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.69),signMat);sign.position.set(3.4,2.75,-6.84);scene.add(sign);
+    const signLight=new THREE.PointLight(0xff4a2e,.7,6,2);signLight.position.set(3.4,2.6,-6.2);scene.add(signLight);
+    // Dining room furniture with soft rounded details and collision volumes.
+    const tablePositions=[[2.1,-2.4],[5.4,-2.1],[2.2,1.1],[5.4,1.5],[2.7,4.6]];
+    tablePositions.forEach(([x,z],index)=>{cylinder(.64,.7,.11,index%2?0x62452f:0x765337,x,.82,z,scene,32);cylinder(.12,.16,.76,0x342a22,x,.4,z,scene,16);for(let a=0;a<4;a++){const angle=a*Math.PI/2+.4;box(.4,.52,.42,0x523a29,x+Math.cos(angle)*.94,.27,z+Math.sin(angle)*.94,null,true);box(.36,.52,.09,0x674932,x+Math.cos(angle)*1.09,.66,z+Math.sin(angle)*1.09);}});
+    // La mesa seis: el local solo tiene cinco. Esta aparece como anomalía.
+    const tableSix=new THREE.Group();tableSix.position.set(5.8,0,4.7);tableSix.visible=false;scene.add(tableSix);
+    cylinder(.64,.7,.11,0x62452f,0,.82,0,tableSix,32);cylinder(.12,.16,.76,0x342a22,0,.4,0,tableSix,16);
+    for(let a=0;a<4;a++){const ang=a*Math.PI/2+.4;box(.4,.52,.42,0x523a29,Math.cos(ang)*.94,.27,Math.sin(ang)*.94,null,false,tableSix);box(.36,.52,.09,0x674932,Math.cos(ang)*1.09,.66,Math.sin(ang)*1.09,null,false,tableSix);}
+    cylinder(.2,.2,.04,0xd0a366,0,.9,0,tableSix,28);cylinder(.17,.17,.012,0xa93826,0,.925,0,tableSix,28);
+    const sixLight=new THREE.PointLight(0xff3b22,0,5,2);sixLight.position.set(5.8,2.2,4.7);scene.add(sixLight);
+    // Caja de fusibles en la pared este.
+    const fuseBox=box(.1,.55,.4,0x3a3d3a,7.8,1.5,3.2);box(.02,.3,.3,0x23262a,7.74,1.5,3.2);
+    const fuseLamp=sphere(.035,0x1a331a,7.72,1.66,3.2);fuseLamp.material.emissive=new THREE.Color(0x22aa33);
+    const plant=cylinder(.16,.2,.28,0x5b3c25,6.8,.14,-5.9);for(let i=0;i<6;i++){const leaf=sphere(.08,0x526243,6.8+Math.cos(i)*.12,.48,-5.9+Math.sin(i)*.12);leaf.scale.set(.5,1.8,.6);}
+    // Wall details, kitchen shelves, hanging lamps and grounded lighting.
+    box(2.9,.08,.42,0x3e2d21,-4.65,2.42,-6.56);for(let i=0;i<7;i++){cylinder(.12,.12,.24,[0x9e4c35,0x6a7e70,0xd2b779][i%3],-5.78+i*.38,2.61,-6.53);}
+    for(const [x,z,color] of [[-4.7,-1.9,0xffd5a1],[.2,-1.6,0xffd3a3],[4.4,2.6,0xffd0a0]]){
+      cylinder(.12,.25,.12,0x332a21,x,3.26,z);const shade=cylinder(.16,.43,.2,color,x,3.08,z);shade.material=std(0x5a3a21,.9);const l=new THREE.PointLight(color===0xffd5a1?0xffd2a1:color,1.05,8,1.7);l.position.set(x,2.9,z);l.castShadow=false;scene.add(l);lights.push(l);}
+    const ambient=new THREE.HemisphereLight(0x9e9a90,0x261910,.32);scene.add(ambient);
+    const keyLight=new THREE.DirectionalLight(0xffd2a1,.3);keyLight.position.set(-3,7,3);keyLight.castShadow=true;keyLight.shadow.mapSize.set(768,768);keyLight.shadow.camera.left=-10;keyLight.shadow.camera.right=10;keyLight.shadow.camera.top=8;keyLight.shadow.camera.bottom=-8;scene.add(keyLight);
+    // Dust in the lamp light.
+    const dustGeo=new THREE.BufferGeometry(),dustCount=90,dustPositions=new Float32Array(dustCount*3);for(let i=0;i<dustCount;i++){dustPositions[i*3]=-7+rand()*14;dustPositions[i*3+1]=.4+rand()*2.7;dustPositions[i*3+2]=-6+rand()*12;}dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPositions,3));const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xe5c999,size:.025,transparent:true,opacity:.32,depthWrite:false}));scene.add(dust);
+    // Prop notes use their own crisp printed textures.
+    const noteData=[
+      {x:-2.12,y:1.35,z:-6.84,title:'REGLAS DEL TURNO',text:'1. Termina solo tickets reales.\n2. La mesa seis no existe.\n3. Mira el cambio y pulsa R.\n— Marco'},
+      {x:6.55,y:1.56,z:-6.84,title:'ARCHIVO · 1994',text:'Gino avisó de una entrega\na la mesa seis. La mesa\nno existe. El repartidor\nno volvió. Desconectamos\nel teléfono esa misma noche.'},
+      {x:7.82,y:1.7,z:-1.2,title:'NOTA DE MARCO',text:'El horno tarda ocho\nsegundos. Pasados otros\nocho, la pizza se quema.\nNo dejes sola la bandeja.\nNo contestes al teléfono.'}
+    ];
+    function paperTexture(title,text){return texture((c,s)=>{c.fillStyle='#e5d9bd';c.fillRect(0,0,s,s);c.fillStyle='#443326';c.font='bold 19px Georgia';c.fillText(title,14,35);c.strokeStyle='#b9a990';c.beginPath();c.moveTo(14,47);c.lineTo(s-14,47);c.stroke();c.font='16px Georgia';text.split('\n').forEach((line,i)=>c.fillText(line,15,76+i*29));},256);}
+    noteData.forEach((n,index)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.57,.48),new THREE.MeshBasicMaterial({map:paperTexture(n.title,n.text),side:THREE.DoubleSide}));m.position.set(n.x,n.y,n.z);scene.add(m);addTarget(m,()=>`Leer ${n.title.toLowerCase()}`,()=>openNote(n.title,n.text));});
+    // Suspicious customer and the kitchen mascot.
+    function makePerson({coat=0x334961,skin=0xc99d78,robot=false}={}){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.CylinderGeometry(.2,.24,.58,16),std(coat));body.position.y=1.03;body.castShadow=true;g.add(body);sphere(.2,coat,0,1.32,0,g,16);const head=sphere(.19,robot?0xe2d7c1:skin,0,1.58,0,g,20);if(robot){const hood=cylinder(.18,.18,.12,0xf2eee5,0,1.8,0,g,24);const eye1=sphere(.035,0xf3e5cb,-.07,1.61,.17,g),eye2=sphere(.035,0xf3e5cb,.07,1.61,.17,g);g.userData.eyes=[eye1,eye2];box(.5,.48,.055,0xd7d1c5,0,.96,.17,null,false,g);for(let i=0;i<3;i++)sphere(.025,0x9b3627,-.12+i*.12,.95,.21,g,10);}else{const hair=sphere(.2,0x30231f,0,1.7,-.02,g,16);hair.scale.set(1,.38,1);}scene.add(g);return g;}
+    const customer=makePerson({coat:0x3b5368,skin:0xb78c70});customer.position.set(-.25,0,-1.92);customer.rotation.y=Math.PI;customer.visible=false;
+    const gino=makePerson({coat:0x9a382b,robot:true});gino.position.set(6.6,0,-5.85);gino.rotation.y=-Math.PI/2;gino.visible=true;
+    // A metal can with simple gravity, friction and impulse response.
+    const cans=[];for(let i=0;i<5;i++){const can=cylinder(.075,.075,.2,i%2?0x728078:0x9a4433,-6+rand()*9,.11,-.5+rand()*8,scene,20);can.rotation.z=Math.PI/2; cans.push({mesh:can,v:new V(0,0,0)});}
+    // Telephone, ringing light and active anomalies.
+    const phoneBase=box(.3,.11,.27,0x282725,-.05,.97,-.56);const phoneBody=box(.22,.16,.12,0x171717,-.05,1.07,-.56);const phoneLight=sphere(.025,0x442016,-.01,1.16,-.5);phoneLight.material.emissive=new THREE.Color(0x000000);
+    const chairAnomaly=new THREE.Group();box(.42,.46,.42,0x55402d,0,.23,0,null,false,chairAnomaly);box(.42,.58,.09,0x614832,0,.72,-.17,null,false,chairAnomaly);chairAnomaly.position.set(4.2,0,4.5);chairAnomaly.visible=false;scene.add(chairAnomaly);
+    // Ingredient/refrigerator sound bed and short event cues are synthesized locally.
+    let audio=null, humOsc=[], muted=false;function initAudio(){if(audio){audio.resume();return;}try{audio=new(window.AudioContext||window.webkitAudioContext)();[54,55.4].forEach((freq,i)=>{const osc=audio.createOscillator(),gain=audio.createGain(),filter=audio.createBiquadFilter();osc.type='sawtooth';osc.frequency.value=freq;filter.type='lowpass';filter.frequency.value=115;gain.gain.value=i?.012:.018;osc.connect(filter).connect(gain).connect(audio.destination);osc.start();humOsc.push({osc,gain});});}catch(e){}}
+    function tone(freq=440,duration=.14,type='sine',volume=.035){if(!audio||muted)return;const osc=audio.createOscillator(),gain=audio.createGain();osc.type=type;osc.frequency.value=freq;gain.gain.setValueAtTime(volume,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+duration);osc.connect(gain).connect(audio.destination);osc.start();osc.stop(audio.currentTime+duration);}
+    function sting(){tone(63,.85,'sawtooth',.12);setTimeout(()=>tone(65,.9,'sawtooth',.1),25);tone(1500,.24,'sine',.03);}
+    // Game state & task progression.
+    const ticketPlan=[{name:'La clásica',pepperoni:false,basil:false},{name:'Pepperoni',pepperoni:true,basil:false},{name:'La casa',pepperoni:true,basil:true},{name:'La clásica',pepperoni:false,basil:false}];
+    const G={time:0,served:0,reports:0,missedReports:0,ticketIndex:0,stress:0,order:null,orderWait:5,patience:0,pizza:null,oven:'idle',ovenTime:0,nextAnomaly:34,flashlight:false,battery:100,active:false,paused:false,ended:false};
+    function say(text,ms=2500){const el=$('message');el.textContent=text;el.classList.add('show');clearTimeout(say.timer);say.timer=setTimeout(()=>el.classList.remove('show'),ms);}
+    function updateHUD(){const order=G.order;$('order-kicker').textContent=G.served>=3?'PEDIDOS COMPLETADOS':order?`TICKET ${order.number} / 3`:G.ticketIndex?`SIGUIENTE ${Math.min(G.served+1,3)} / 3`:'TICKET EN CAMINO';$('ordername').textContent=order?order.name:G.served>=3?'La cocina está cerrada':'Esperando llamada…';$('orderhint').textContent=order?`MASA · SALSA · QUESO${order.pepperoni?' · PEPPERONI':''}${order.basil?' · ALBAHACA':''} · HORNO · BANDEJA`:'El siguiente cliente llegará en breve.';$('mission-pizzas').textContent=`${G.served>=3?'✓':'○'} Tickets entregados · ${G.served}/3`;$('mission-pizzas').className=G.served>=3?'missiondone':'';$('mission-anomalies').textContent=`${G.reports>=3?'✓':'○'} Cambios registrados · ${G.reports}/3`;$('mission-anomalies').className=G.reports>=3?'missiondone':'';}
+    function addTarget(object,label,action){targets.push({object,label,action});}
+    const H=()=>G.pizza;
+    function matchesTicket(pizza,ticket){return !!pizza&&!!ticket&&pizza.sauce&&pizza.cheese&&(!!pizza.pepperoni===!!ticket.pepperoni)&&(!!pizza.basil===!!ticket.basil);}
+    function setPizzaLook(){if(!H()){pizza.visible=false;holdingHand.visible=false;return;}if(H().onPlate){scene.add(pizza);pizza.position.set(-1.1,1.14,-.9);pizza.rotation.set(0,0,0);holdingHand.visible=false;}else{camera.add(pizza);pizza.position.set(.29,-.34,-.64);pizza.rotation.set(.45,0,0);holdingHand.visible=true;}pizza.visible=true;pizzaSauce.visible=!!H().sauce;pizzaCheese.visible=!!H().cheese;pepperPieces.forEach(m=>m.visible=!!H().pepperoni);basilPieces.forEach(m=>m.visible=!!H().basil);pizzaBase.material.color.setHex(H().burned?0x211915:H().baked?0xb67a43:0xd0a366);}
+    addTarget(doughMesh,()=>!H()&&G.order?'Coger masa para el ticket':null,()=>{if(!G.order)return;G.pizza={sauce:false,cheese:false,pepperoni:false,basil:false,baked:false,burned:false,onPlate:false};setPizzaLook();tone(300,.1);say(`Ticket ${G.order.number}: ${G.order.name}. Lee los ingredientes arriba.`);});
+    addTarget(sauceBowl,()=>H()&&!H().sauce&&!H().baked&&!H().onPlate?'Añadir salsa':null,()=>{H().sauce=true;setPizzaLook();tone(270,.12);say('Salsa puesta. Añade el queso.');});
+    addTarget(cheeseBowl,()=>H()&&H().sauce&&!H().cheese&&!H().baked&&!H().onPlate?'Añadir queso':null,()=>{H().cheese=true;setPizzaLook();tone(370,.12);say('Queso listo. Compara los toppings con el ticket.');});
+    addTarget(pepperBowl,()=>H()&&H().cheese&&!H().baked&&!H().onPlate?(H().pepperoni?'Quitar pepperoni':'Añadir pepperoni'):null,()=>{H().pepperoni=!H().pepperoni;setPizzaLook();tone(H().pepperoni?430:290,.12);});
+    addTarget(basilBowl,()=>H()&&H().cheese&&!H().baked&&!H().onPlate?(H().basil?'Quitar albahaca':'Añadir albahaca'):null,()=>{H().basil=!H().basil;setPizzaLook();tone(H().basil?510:300,.12);});
+    addTarget(plateMesh,()=>H()&&H().baked&&!H().burned&&!H().onPlate?'Poner pizza en la bandeja':null,()=>{if(!H()||!H().baked||H().burned){say(H()?.burned?'Esa pizza está quemada. Descártala y empieza otra.':'La pizza aún no está lista.');return;}H().onPlate=true;setPizzaLook();say('Pizza en la bandeja. Llévala al mostrador de entrega.');tone(540,.12);});
+    addTarget(trash,()=>H()?'Descartar pizza':null,()=>{G.pizza=null;setPizzaLook();G.stress=Math.max(0,G.stress-2);say('Pizza descartada. El ticket sigue activo.');});
+    addTarget(ovenLamp,()=>G.oven==='idle'?(H()?'Hornear pizza':'Horno vacío'):G.oven==='baking'?'Horno en marcha · '+Math.max(0,8-G.ovenTime).toFixed(0)+' s':G.oven==='done'?'Sacar pizza · lista':'Sacar pizza · quemada',()=>{if(G.oven==='idle'){if(!H()){say('Coge masa antes de usar el horno.');return;}if(!matchesTicket(H(),G.order)){say('Compara el ticket: faltan ingredientes o has añadido uno de más.');return;}G.oven='baking';G.ovenTime=0;G.ovenPizza=G.pizza;G.pizza=null;setPizzaLook();ovenGlow.intensity=2.6;ovenLamp.material.emissive.setHex(0x8a3c08);tone(190,.18,'triangle',.06);say('Pizza dentro. Se cocina en 8 segundos y se quema a los 16.');}else if(G.oven==='done'||G.oven==='burnt'){G.pizza=G.ovenPizza;G.pizza.baked=true;G.pizza.burned=G.oven==='burnt';G.oven='idle';G.ovenPizza=null;ovenGlow.intensity=0;ovenLamp.material.emissive.setHex(0x000000);setPizzaLook();say(G.pizza.burned?'Se quemó. Tírala y vuelve a empezar.':'Lista. Ahora pásala por la bandeja.');tone(G.pizza.burned?140:650,.2,G.pizza.burned?'sawtooth':'sine',.06);}else say('No abras el horno mientras cocina.');});
+    addTarget(register,()=>H()&&G.order&&H().onPlate?'Entregar ticket '+G.order.number:null,()=>{if(!H()||!G.order)return;if(!H().onPlate){say('Primero deja la pizza en la bandeja.');return;}if(H().burned||!matchesTicket(H(),G.order)){G.stress=Math.min(100,G.stress+10);G.patience=Math.max(0,G.patience-12);say('El ticket no coincide. Revisa ingredientes, bandeja y punto de cocción.');tone(110,.3,'sawtooth',.07);return;}G.served++;G.pizza=null;G.order=null;G.orderWait=5;customer.visible=false;G.stress=Math.max(0,G.stress-10);setPizzaLook();updateHUD();say('Ticket entregado. El cliente deja una moneda de 1994.');tone(720,.2,'sine',.06);});
+    // Adding or reporting a note pauses time, but the note itself is not an anomaly.
+    let noteOpen=false;function openNote(title,text){noteOpen=true;G.paused=true;$('note-title').textContent=title;$('note-copy').textContent=text;$('note').classList.remove('hidden');document.exitPointerLock?.();}
+    $('close-note').onclick=()=>{$('note').classList.add('hidden');noteOpen=false;G.paused=false;};
+    const ticketTexture=paperTexture('MESA 6','1 pizza de la casa\nSIN PAGO · 00:13\n— A.');
+    const ghostTicket=new THREE.Mesh(new THREE.PlaneGeometry(.46,.38),new THREE.MeshBasicMaterial({map:ticketTexture,side:THREE.DoubleSide}));ghostTicket.position.set(-.48,1.04,-.16);ghostTicket.visible=false;scene.add(ghostTicket);
+    const anomalies=[];function addAnomaly({id,object,clue,on,off,ttl}){anomalies.push({id,object,clue,on,off,ttl,active:false,used:false,done:false,at:0});}
+    addAnomaly({id:'gino',object:gino,clue:'Pasos metálicos en el comedor. Si no lo miras, se acerca.',ttl:45,on(){gino.position.set(6.4,0,-3.4);gino.rotation.y=-2;gino.userData.eyes.forEach(e=>e.material.emissive.setHex(0xff2010));},off(){gino.position.set(6.6,0,-5.85);gino.rotation.y=-Math.PI/2;gino.userData.eyes.forEach(e=>e.material.emissive.setHex(0x000000));}});
+    addAnomaly({id:'phone',object:phoneBody,clue:'El teléfono desconectado empieza a sonar.',on(){this.ring=setInterval(()=>{tone(880,.14,'sine',.055);setTimeout(()=>tone(880,.14,'sine',.055),250);},1450);phoneLight.material.emissive.setHex(0xff2910);phoneLight.material.color.setHex(0xff3720);},off(){clearInterval(this.ring);phoneLight.material.emissive.setHex(0x000000);phoneLight.material.color.setHex(0x442016);}});
+    addAnomaly({id:'chair',object:chairAnomaly,clue:'Una silla raspa el suelo en el comedor.',on(){chairAnomaly.visible=true;chairAnomaly.position.set(3.7,0,3.65);chairAnomaly.rotation.y=Math.PI;},off(){chairAnomaly.visible=false;chairAnomaly.position.set(4.2,0,4.5);chairAnomaly.rotation.y=0;}});
+    addAnomaly({id:'ticket',object:ghostTicket,clue:'La impresora del mostrador escupe un ticket.',on(){ghostTicket.visible=true;},off(){ghostTicket.visible=false;}});
+    addAnomaly({id:'mesa',object:tableSix,clue:'Un plato se posa en el comedor y huele a masa recién hecha. Mira al fondo, a la derecha.',ttl:60,on(){tableSix.visible=true;sixLight.intensity=.9;},off(){tableSix.visible=false;sixLight.intensity=0;}});
+    addAnomaly({id:'luz',object:fuseBox,clue:'Se va la luz de golpe. Enciende la linterna y busca la caja de fusibles.',ttl:40,on(){blackout=true;fuseLamp.material.emissive.setHex(0xff2200);},off(){blackout=false;fuseLamp.material.emissive.setHex(0x22aa33);}});
+    addTarget(phoneBody,()=>anomalies[1].active?'Descolgar el teléfono':null,()=>{const a=anomalies[1];a.active=false;a.off();G.stress=Math.min(100,G.stress+14);G.nextAnomaly=G.time+16;say('«Una pizza para la mesa seis… no tardes.» Cuelgan.',4200);tone(70,.9,'sawtooth',.09);});
+    function jumpScare(a){a.active=false;a.off();G.missedReports++;G.stress=Math.min(100,G.stress+26);G.nextAnomaly=G.time+16;const j=$('jump');j.classList.add('on');sting();setTimeout(()=>tone(120,.4,'sawtooth',.1),60);setTimeout(()=>j.classList.remove('on'),750);say('Gino te encontró. Mira siempre hacia donde suenan los pasos.',3500);}
+    addTarget(ghostTicket,()=>ghostTicket.visible?'Leer el ticket de la mesa seis':null,()=>say('No lo prepares. La mesa seis no existe. Mírala y pulsa R para dejar constancia.',4500));
+    let interactTarget=null,ginoT=0,blackout=false;
+    const raycaster=new THREE.Raycaster();raycaster.far=4;
+    function belongsTo(root,object){for(let current=object;current;current=current.parent){if(current===root)return true;}return false;}
+    function visibleOccluders(){return occluders.filter(object=>{for(let current=object;current;current=current.parent){if(!current.visible)return false;}return true;});}
+    function lookTarget(){const fwd=new V();camera.getWorldDirection(fwd);raycaster.setFromCamera(new THREE.Vector2(0,0),camera);const blocker=raycaster.intersectObjects(visibleOccluders(),true)[0];let best=null,bestScore=Infinity;for(const t of targets){const label=t.label();if(!label)continue;const pos=new V();t.object.getWorldPosition(pos);const delta=pos.sub(camera.position);const distance=delta.length();if(distance>4)continue;const aim=delta.normalize().dot(fwd);if(aim<.91)continue;if(blocker&&blocker.distance<distance-.4&&!belongsTo(t.object,blocker.object))continue;const score=distance+(1-aim)*7;if(score<bestScore){best=t;bestScore=score;}}interactTarget=best;if(best){$('prompttext').textContent=best.label();$('prompt').classList.remove('hidden');}else $('prompt').classList.add('hidden');}
+    function report(){const fwd=new V();camera.getWorldDirection(fwd);const active=anomalies.find(a=>a.active);if(!active){say('No hay ningún cambio activo que registrar. Escucha las pistas.');return;}const pos=new V();active.object.getWorldPosition(pos);const delta=pos.clone().add(new V(0,.45,0)).sub(camera.position);const distance=delta.length();raycaster.far=distance;raycaster.setFromCamera(new THREE.Vector2(0,0),camera);const blocker=raycaster.intersectObjects(visibleOccluders(),true)[0];const hiddenByObject=blocker&&blocker.distance<distance-.4&&!belongsTo(active.object,blocker.object);const focused=distance<18&&delta.normalize().dot(fwd)>.92&&!hiddenByObject;if(!focused){G.stress=Math.min(100,G.stress+3);say('El parte no puede registrar eso desde aquí. Busca el origen de la pista y míralo.');tone(155,.16,'sawtooth',.035);return;}active.active=false;active.done=true;active.off();G.reports++;G.stress=Math.max(0,G.stress-8);G.nextAnomaly=G.time+19;updateHUD();say(`Cambio registrado: ${({gino:'Gino fuera de sitio',phone:'llamada sin línea',chair:'silla de más',ticket:'ticket de la mesa seis',mesa:'mesa seis en el comedor',luz:'apagón en la caja de fusibles'})[active.id]}.`,3500);tone(770,.17,'sine',.07);}
+    function spawnAnomaly(){let pool=anomalies.filter(a=>!a.done&&!a.used);if(!pool.length){anomalies.forEach(a=>{if(!a.done)a.used=false;});pool=anomalies.filter(a=>!a.done&&!a.used);}const anomaly=pool[0];if(!anomaly){G.nextAnomaly=0;return;}anomaly.used=true;anomaly.active=true;anomaly.at=G.time;anomaly.on();say(anomaly.clue,4200);G.stress=Math.min(100,G.stress+2);sting();}
+    function rectHit(x,z){if(x< -7.62||x>7.62||z< -6.62||z>6.62)return true;return colliders.some(c=>x>c.minX&&x<c.maxX&&z>c.minZ&&z<c.maxZ);}
+    function endShift(){G.ended=true;G.active=false;document.exitPointerLock?.();$('hud').style.display='none';$('ending').classList.remove('hidden');const won=G.served>=3&&G.reports>=3;const calm=Math.max(0,100-Math.round(G.stress));$('end-kicker').textContent=won?'Turno completado':'Turno incompleto';$('end-title').textContent=won?'El sol ya salió.':'6:00 AM';$('end-title').style.color=won?'#e7bd78':'#d3442e';$('end-copy').textContent=won?'Entregaste los pedidos reales y registraste los cambios. En el último ticket, la tinta todavía está húmeda.':'El turno terminó. Marco encontrará el registro incompleto y un ticket para la mesa seis, aunque esa mesa nunca existió.';$('end-pizzas').textContent=`${G.served}/3`;$('end-reports').textContent=`${G.reports}/3`;$('end-rating').textContent=`${calm}%`;let best=0;try{best=+localStorage.getItem('donmarcos.best')||0;if(won&&calm>best){best=calm;localStorage.setItem('donmarcos.best',String(best));}}catch(e){}if(best)$('end-copy').textContent+=' Mejor calma: '+best+'%.';const score=calm-G.missedReports*6;const rank=!won?'C':score>=85?'S':score>=65?'A':'B';$('end-copy').textContent+=' Rango: '+rank+'.';}
+    function gameOver(){G.ended=true;G.active=false;document.exitPointerLock?.();$('hud').style.display='none';$('ending').classList.remove('hidden');$('end-kicker').textContent='Turno interrumpido';$('end-title').textContent='Demasiado tarde.';$('end-title').style.color='#d3442e';$('end-copy').textContent='El estrés te hizo perder el hilo. El horno sigue encendido y el teléfono vuelve a sonar desde la línea desconectada.';$('end-pizzas').textContent=`${G.served}/3`;$('end-reports').textContent=`${G.reports}/3`;$('end-rating').textContent='0%';}
+    // Inputs: pointer lock where available; drag-to-look fallback keeps previews usable.
+    const keys={};let yaw=0,pitch=0,pointerLocked=false,hadPointerLock=false,dragging=false,lastX=0,lastY=0,bob=0;
+    addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(!G.active||G.paused||G.ended||e.repeat)return;if(e.code==='KeyE'&&interactTarget)interactTarget.action();if(e.code==='KeyR')report();if(e.code==='KeyM'){muted=!muted;humOsc.forEach((h,i)=>{h.gain.gain.value=muted?0:(i?.012:.018);});say(muted?'Sonido silenciado.':'Sonido activado.');}if(e.code==='KeyF'){if(G.battery>1){G.flashlight=!G.flashlight;tone(G.flashlight?640:220,.08,'sine',.025);say(G.flashlight?'Linterna encendida.':'Linterna apagada.');}else say('La batería está agotada. Apágala y deja que se recargue.');}if(e.code==='Escape')pauseGame();});
+    addEventListener('keyup',e=>keys[e.code]=false);
+    document.addEventListener('pointerlockchange',()=>{pointerLocked=document.pointerLockElement===renderer.domElement;if(pointerLocked)hadPointerLock=true;else if(hadPointerLock&&G.active&&!G.paused&&!G.ended&&!noteOpen){hadPointerLock=false;pauseGame(true);}});
+    renderer.domElement.addEventListener('mousedown',e=>{if(!G.active||G.paused||G.ended)return;dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.requestPointerLock?.();});
+    addEventListener('mouseup',()=>dragging=false);
+    addEventListener('mousemove',e=>{if(!G.active||G.paused||G.ended)return;if(pointerLocked){yaw-=e.movementX*.0021;pitch=Math.max(-1.25,Math.min(1.25,pitch-e.movementY*.0021));}else if(dragging){yaw-=(e.clientX-lastX)*.003;pitch=Math.max(-1.25,Math.min(1.25,pitch-(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY;}});
+    function pauseGame(fromEscape=false){if(!G.active||G.ended||G.paused)return;G.paused=true;$('pause').classList.remove('hidden');if(fromEscape)document.exitPointerLock?.();}
+    $('resume').onclick=()=>{G.paused=false;$('pause').classList.add('hidden');renderer.domElement.requestPointerLock?.();};
+    $('restart').onclick=()=>location.reload();$('again').onclick=()=>location.reload();
+    startButton.onclick=()=>{if(startButton.disabled)return;loading.classList.add('hidden');$('hud').style.display='block';G.active=true;initAudio();tone(470,.2,'sine',.035);renderer.domElement.requestPointerLock?.();updateHUD();say('Turno iniciado. El libro de normas está en la pared.');};
+    const clock=new THREE.Clock();let elapsed=0,stepTime=0;
+    function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);elapsed+=dt;
+      if(G.active&&!G.paused&&!G.ended&&!noteOpen){G.time+=dt;
+        const running=keys.ShiftLeft||keys.ShiftRight,speed=(running?4.15:2.7)*dt,forward=new V(-Math.sin(yaw),0,-Math.cos(yaw)),right=new V(Math.cos(yaw),0,-Math.sin(yaw));const move=new V();if(keys.KeyW)move.add(forward);if(keys.KeyS)move.sub(forward);if(keys.KeyD)move.add(right);if(keys.KeyA)move.sub(right);if(move.lengthSq()>0){move.normalize().multiplyScalar(speed);bob+=dt*(running?12:8);stepTime+=dt;if(stepTime>(running?0.32:0.48)){stepTime=0;tone(running?74:58,.055,'triangle',.012);}}const p=camera.position;if(move.lengthSq()){if(!rectHit(p.x+move.x,p.z))p.x+=move.x;if(!rectHit(p.x,p.z+move.z))p.z+=move.z;}camera.position.y=1.66+(move.lengthSq()?Math.sin(bob)*.025:Math.sin(elapsed*1.3)*.008);{const jit=G.stress>60?(G.stress-60)/40*.006:0;camera.rotation.set(pitch+(rand()-.5)*jit,yaw+(rand()-.5)*jit,0,'YXZ');}
+        // Accelerating clock: 45 seconds per in-game hour, from midnight to 06:00.
+        const totalMinutes=13+Math.floor(G.time/270*347),hour=Math.floor(totalMinutes/60),minute=totalMinutes%60;$('clock').textContent=`${String(hour%12||12).padStart(2,'0')}:${String(minute).padStart(2,'0')} ${hour<12?'AM':'PM'}`;
+        if(G.oven==='baking'||G.oven==='done'){G.ovenTime+=dt;if(G.ovenTime>=16&&G.oven!=='burnt'){G.oven='burnt';say('La pizza se ha quemado.');tone(1200,.25,'sine',.04);}else if(G.ovenTime>=8&&G.oven==='baking'){G.oven='done';say('Pizza lista. Sácala del horno antes de que se queme.');tone(850,.22,'sine',.045);}}
+        ovenGlow.intensity=G.oven==='baking'?1.9:G.oven==='done'?1.15:G.oven==='burnt'?.6:0;ovenLamp.material.emissive.setHex(G.oven==='burnt'?0xa01c06:G.oven==='done'?0x176b22:G.oven==='baking'?0x943508:0x000000);
+        if(!G.order&&G.served<3){G.orderWait-=dt;if(G.orderWait<=0){G.order={...ticketPlan[G.ticketIndex%ticketPlan.length],number:G.served+1};G.ticketIndex++;G.patience=82;customer.position.set(-.25,0,-3.25);customer.visible=true;updateHUD();tone(560,.22,'sine',.04);say(`Ticket ${G.order.number}: ${G.order.name}. El cliente espera en el mostrador.`);}}else if(G.order){customer.position.z=Math.min(-1.92,customer.position.z+dt*1.15);G.patience-=dt;$('orderhint').textContent=`MASA · SALSA · QUESO${G.order.pepperoni?' · PEPPERONI':''}${G.order.basil?' · ALBAHACA':''} · ${Math.ceil(G.patience)} s`;if(G.patience<=0){G.order=null;G.orderWait=4;customer.visible=false;G.stress=Math.min(100,G.stress+9);G.pizza=null;setPizzaLook();if(G.ovenPizza){G.ovenPizza=null;G.oven='idle';G.ovenTime=0;}updateHUD();say('El cliente se marchó. El pedido de la mesa seis sigue sin resolverse.');}}
+        const currentAnomaly=anomalies.find(a=>a.active);if(currentAnomaly){G.stress=Math.min(100,G.stress+dt*.12);if(G.time-currentAnomaly.at>(currentAnomaly.ttl||72)){currentAnomaly.active=false;currentAnomaly.off();G.missedReports++;G.stress=Math.min(100,G.stress+9);G.nextAnomaly=G.time+14;say('La señal desapareció. No alcanzaste a registrarla.');}}else if(G.nextAnomaly>0){if(G.time>=G.nextAnomaly)spawnAnomaly();}G.stress=Math.min(100,G.stress);$('stressfill').style.width=G.stress+'%';$('stressfill').style.background=G.stress>65?'#d3442e':'#e7bd78';$('stresslabel').textContent=G.stress>75?'PELIGRO':G.stress>45?'INQUIETO':'ESTABLE';$('vignette').style.opacity=.36+G.stress/190;torch.intensity=G.flashlight?3.1:0;if(G.flashlight){G.battery=Math.max(0,G.battery-dt*1.15);if(G.battery<=0){G.flashlight=false;say('La linterna se ha quedado sin batería.');}}else G.battery=Math.min(100,G.battery+dt*2.4);$('batteryfill').style.width=G.battery+'%';$('batteryfill').style.background=G.battery<20?'#d3442e':'#d5d0ab';$('batterylabel').textContent=G.battery<1?'AGOTADA':`${G.flashlight?'ENCENDIDA':'F · CARGADA'} ${Math.ceil(G.battery)}%`;
+        // Can dynamics: gravity, bounce, damping and short player impulses.
+        cans.forEach(c=>{const m=c.mesh,v=c.v;v.y-=9.8*dt;const dx=m.position.x-p.x,dz=m.position.z-p.z,dist=Math.hypot(dx,dz);if(dist<.58&&m.position.y<1.15&&dist>.01){v.x+=(dx/dist)*3.5*dt;v.z+=(dz/dist)*3.5*dt;}m.position.addScaledVector(v,dt);if(m.position.y<.105){m.position.y=.105;if(Math.abs(v.y)>.7)tone(480+rand()*280,.035,'triangle',.009);v.y=Math.abs(v.y)>.8?-v.y*.34:0;v.x*=.985;v.z*=.985;}if(rectHit(m.position.x,m.position.z)){v.x*=-.45;v.z*=-.45;m.position.x-=v.x*dt;m.position.z-=v.z*dt;}m.rotation.x+=v.z*dt*2;m.rotation.z+=v.x*dt*2;});
+        const flicker=anomalies.some(a=>a.active);ambient.intensity+=((blackout?.04:.32)-ambient.intensity)*Math.min(1,dt*6);keyLight.intensity+=((blackout?.02:.3)-keyLight.intensity)*Math.min(1,dt*6);signLight.intensity=blackout?0:(.6+.15*Math.sin(elapsed*3)-(rand()<.03?.5:0));{const sv=blackout?.1:(rand()<.03?.45:1);signMat.color.setRGB(sv,sv,sv);}lights.forEach((l,i)=>{const target=blackout?0:flicker?(rand()<.08?.38:.8):(1.18+Math.sin(elapsed*2+i)*.07);l.intensity+=(target-l.intensity)*Math.min(1,dt*5);});phoneLight.material.emissiveIntensity=anomalies[1].active?.9:0;
+        dust.rotation.y=Math.sin(elapsed*.12)*.02;
+        if(rand()<dt*.04)tone(52+rand()*30,.3,'triangle',.02);
+        if(anomalies[0].active){const gp=gino.position,gdx=p.x-gp.x,gdz=p.z-gp.z,gd=Math.hypot(gdx,gdz)||1,fx=-Math.sin(yaw),fz=-Math.cos(yaw);const seen=(-gdx*fx-gdz*fz)/gd>.55;const sp=(seen?.08:.62)*dt;gp.x+=gdx/gd*sp;gp.z+=gdz/gd*sp;gino.rotation.y=Math.atan2(gdx,gdz);ginoT+=dt;if(!seen&&ginoT>.55){ginoT=0;tone(80,.07,'triangle',Math.min(.06,.5/(gd+1)));}if(gd<1.15)jumpScare(anomalies[0]);}
+        lookTarget();
+        if(G.stress>=100)gameOver();else if(G.time>=270)endShift();
+      }
+      renderer.render(scene,camera);
+    }
+    animate();
+  })();
+  </script>
+<script src="mejoras.js"></script>
+</body>
+</html>
