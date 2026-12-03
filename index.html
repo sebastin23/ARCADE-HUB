@@ -71,6 +71,20 @@ footer{margin-top:34px;text-align:center;color:var(--mut);font-size:12px}
 .card.off:hover .em{transform:none}
 .badge.off{background:#8a93a8;color:#111}
 .btn:disabled{background:#3a4258;color:#9aa7c7;box-shadow:none;cursor:not-allowed;transform:none}
+.card.lock .th{background:linear-gradient(135deg,#2b2f3d,#0e1119)!important}
+.card.lock .em{filter:grayscale(1) drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+.card.lock.shake{animation:shk .25s}
+@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#sec{position:fixed;inset:0;z-index:80;background:rgba(5,8,18,.92);display:none;align-items:center;justify-content:center;padding:20px}
+#sec.on{display:flex}
+#sec .box{background:var(--bg2);border:1px solid var(--bd);border-radius:18px;padding:24px;max-width:420px;width:100%;text-align:center;display:flex;flex-direction:column;gap:14px}
+#sec h2{margin:0}
+#sec p{margin:0;color:var(--mut)}
+#sec input{background:var(--card);border:1px solid var(--bd);border-radius:12px;color:var(--fg);padding:11px 14px;font-size:16px;outline:none;text-align:center}
+#sec input:focus{border-color:var(--go)}
+#sec .err{color:var(--ac);min-height:18px;font-size:14px}
+#sec .ks{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:34px;font-size:22px}
+#sec .x{background:transparent;border:0;color:var(--mut);cursor:pointer;font-size:13px}
 @media (max-width:520px){.th{height:120px}#q{min-width:0;flex:1}.logo{font-size:26px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -88,6 +102,15 @@ footer{margin-top:34px;text-align:center;color:var(--mut);font-size:12px}
   <footer id="foot"></footer>
   <footer style="margin-top:8px"><a href="politica-privacidad.html" style="color:inherit">Política de privacidad</a></footer>
 </div>
+
+<div id="sec" role="dialog" aria-modal="true"><div class="box">
+  <h2 id="st"></h2><p id="sp"></p>
+  <div class="ks" id="sk"></div>
+  <input id="si" autocomplete="off" style="display:none">
+  <div class="err" id="se"></div>
+  <button class="btn" id="sb" style="display:none">Aceptar</button>
+  <button class="x" id="sx">Cerrar</button>
+</div></div>
 
 <div id="player" aria-label="Juego en pantalla completa">
   <div id="ld"><div class="em" id="le"></div><div id="ln" style="font-weight:800;letter-spacing:2px"></div><div class="bar"><i></i></div></div>
@@ -107,7 +130,7 @@ const EXTRA=[
 {id:'2048-neon',name:'2048 Neón',emoji:'🔢',colors:['#ff9a2e','#2a1250'],tags:['Puzzle','Casual'],badge:'NUEVO',desc:'Une fichas iguales para duplicarlas e intenta llegar al 2048 (¡y más allá!).',controls:'Flechas o WASD (móvil: desliza el dedo)'},
 {id:'rompe-ladrillos',name:'Rompe Ladrillos',emoji:'🧨',colors:['#3aa0ff','#0a1a33'],tags:['Arcade','Clásico'],badge:'NUEVO',desc:'Rebota la bola con la pala, rompe todos los ladrillos y sube de nivel. ¡No la dejes caer!',controls:'Ratón, dedo o flechas para mover · Clic, toque o Espacio para lanzar'},
 {id:'pajaro-flap',name:'Pájaro Flap',emoji:'🐤',colors:['#ffa45c','#2a1458'],tags:['Arcade','Casual'],badge:'NUEVO',desc:'Aletea entre las tuberías sin tocarlas. Un toque, mucha tensión y cada vez más rápido.',controls:'Clic, toque, Espacio o ↑ para aletear'},
-{id:'luces-locas',name:'Luces Locas',emoji:'🌈',colors:['#ff2bd6','#1f3bff'],tags:['Visual'],badge:'⚠️ LUCES',desc:'Túnel de colores neón muy intensos y rápidos. AVISO: luces intensas, no abrir si tienes epilepsia fotosensible.',controls:'Ratón o dedo mueven el centro · Clic o toque lanza ondas · Botón Flash y Parar'},
+{id:'luces-locas',hidden:true,name:'Luces Locas',emoji:'🌈',colors:['#ff2bd6','#1f3bff'],tags:['Visual'],badge:'⚠️ LUCES',desc:'Túnel de colores neón muy intensos y rápidos. AVISO: luces intensas, no abrir si tienes epilepsia fotosensible.',controls:'Ratón o dedo mueven el centro · Clic o toque lanza ondas · Botón Flash y Parar'},
 {id:'relax',name:'Relax',emoji:'🌀',colors:['#9b00ff','#00f0ff'],tags:['Visual','Relax'],badge:'⚠️ LUCES',desc:'Colores vivos que se retuercen como líquido, con ondas y caleidoscopio. AVISO: luces intensas, no abrir si tienes epilepsia fotosensible.',controls:'Ratón o dedo retuercen la imagen · Clic o toque lanza ondas · Botón Caleidoscopio · Esc para parar'},
 {id:'pong-neon',name:'Pong Neón',emoji:'🏓',colors:['#39ff9c','#ff4f7b'],tags:['Arcade','Clásico'],badge:'NUEVO',desc:'Pong a pantalla completa contra la IA. Primero a 7 puntos, y la bola se acelera con cada golpe.',controls:'Ratón o dedo para mover la pala · W/S o flechas · Espacio para empezar'},
 {id:'football-legends',name:'Football Legends 3D',emoji:'⚽',colors:['#1f8a3a','#0b4d22'],tags:['Deportes','3D'],badge:'NUEVO',desc:'Fútbol 11 contra 11 en 3D: elige tu equipo, la alineación y el rival.',controls:'WASD mover · Shift correr · Espacio chutar · Q pase · E entrada (móvil: joystick y botones)'},
@@ -135,10 +158,11 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 let filter='Todos',query='',opened=false;
 
 function chips(){
-  const tags=['Todos','⭐ Favoritos',...new Set(G.flatMap(g=>g.tags||[]))];
+  const tags=['Todos','⭐ Favoritos',...new Set(G.filter(g=>!g.hidden).flatMap(g=>g.tags||[]))];
   $('chips').innerHTML=tags.map(t=>`<button class="chip${t===filter?' on':''}" data-t="${esc(t)}">${esc(t)}</button>`).join('');
 }
 function match(g){
+  if(g.hidden)return false;
   if(filter==='⭐ Favoritos'&&!ST.fav.includes(g.id))return false;
   if(filter!=='Todos'&&filter!=='⭐ Favoritos'&&!(g.tags||[]).includes(filter))return false;
   const q=query.trim().toLowerCase();
@@ -157,19 +181,71 @@ function grid(){
       <div class="bd"><h3>${esc(g.name)}</h3><div class="tags">${(g.tags||[]).map(t=>`<i>${esc(t)}</i>`).join('')}</div>
         <p>${esc(g.desc||'')}</p><div class="ctl">🎮 ${esc(g.controls||'')}</div>
         <div class="meta"><span>${n?'Jugado '+n+(n===1?' vez':' veces'):'Sin jugar aún'}</span><button class="btn" data-play="${esc(g.id)}"${g.disabled?' disabled':''}>${g.disabled?'⏳ '+esc(g.status||'No disponible'):'▶ JUGAR'}</button></div></div>
-    </article>`}).join('');
+    </article>`}).join('')+((filter==='Todos'&&!query.trim())?`<article class="card lock" id="lockcard" tabindex="0" data-lock="1">
+      <div class="th"><span class="badge off">🔒 Bloqueado</span><span class="em">🔒</span></div>
+      <div class="bd"><h3>Bloqueado</h3><p>${SEC.done?'Zona secreta desbloqueada. ¡Bien hecho!':'Acceso restringido. ¿Sabrás abrirlo?'}</p>
+      <div class="meta"><span>${SEC.done?'🔓 Abierto':'???'}</span></div></div></article>`:'');
   $('empty').style.display=list.length?'none':'block';
-  const l=G.find(g=>g.id===ST.last&&!g.disabled);
+  const l=G.find(g=>g.id===ST.last&&!g.disabled&&!g.hidden);
   $('cont').style.display=l?'flex':'none';
   if(l){$('ce').textContent=l.emoji||'🎮';$('cn').textContent=l.name;$('cb').onclick=()=>go(l.id)}
-  $('foot').textContent=G.length+' juegos · tus favoritos y partidas se guardan en este navegador';
+  $('foot').textContent=G.filter(g=>!g.hidden).length+' juegos · tus favoritos y partidas se guardan en este navegador';
 }
 function go(id){const x=G.find(g=>g.id===id);if(x&&x.disabled)return;opened=true;location.hash='#/'+id}
+/* Zona bloqueada: 10 clics -> Konami -> contraseña -> pregunta */
+const SEC={done:false,clicks:0,t:0,stage:0,ki:0};
+try{SEC.done=localStorage.getItem('arcadehub.secret')==='1'}catch(e){}
+const KONAMI=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+const ARROW={ArrowUp:'⬆️',ArrowDown:'⬇️',ArrowLeft:'⬅️',ArrowRight:'➡️',b:'🅱️',a:'🅰️'};
+const norm=s=>String(s).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function secShow(stage){
+  SEC.stage=stage;SEC.ki=0;$('se').textContent='';$('si').value='';
+  $('sk').innerHTML='';
+  if(stage===1){clearTimeout(SEC.kt);SEC.kt=setTimeout(()=>{if(SEC.stage===1)SEC.stage=0},20000);return}
+  $('sec').classList.add('on');
+  $('si').style.display=stage>=2&&stage<=3?'':'none';$('sb').style.display=stage>=2?'':'none';
+  $('si').type=stage===2?'password':'text';
+  if(stage===2){$('st').textContent='🔑 Contraseña';$('sp').textContent='Escribe la contraseña.';setTimeout(()=>$('si').focus(),50)}
+  if(stage===3){$('st').textContent='❓ Pregunta final';$('sp').textContent='¿Qué nota ha sacado Álvaro en el vídeo de Fiki-ko?';$('si').placeholder='Tu respuesta';setTimeout(()=>$('si').focus(),50)}
+  if(stage===4){$('st').textContent='🌈 Luces Locas';$('sp').textContent='⚠️ Luces muy intensas y rápidas. No entres si tienes epilepsia fotosensible o te sientes mal con los destellos.';$('sb').textContent='Entrar'}
+  else $('sb').textContent='Aceptar';
+}
+function secClose(){$('sec').classList.remove('on');SEC.stage=0}
+function secSubmit(){
+  const v=$('si').value;
+  if(SEC.stage===2){if(v==='jontxu223')secShow(3);else $('se').textContent='Contraseña incorrecta'}
+  else if(SEC.stage===3){
+    if(norm(v)==='au'){SEC.done=true;try{localStorage.setItem('arcadehub.secret','1')}catch(e){}secShow(4);grid()}
+    else $('se').textContent='Respuesta incorrecta'}
+  else if(SEC.stage===4){secClose();go('luces-locas')}
+}
+$('sb').onclick=secSubmit;$('sx').onclick=secClose;
+$('si').addEventListener('keydown',e=>{if(e.key==='Enter')secSubmit()});
+addEventListener('keydown',e=>{
+  if(SEC.stage===1){
+    if(document.activeElement===$('q'))return;
+    if(e.key==='Escape'){SEC.stage=0;return}
+    const k=e.key.length===1?e.key.toLowerCase():e.key;
+    if(!ARROW[k])return;
+    e.preventDefault();
+    clearTimeout(SEC.kt);SEC.kt=setTimeout(()=>{if(SEC.stage===1)SEC.stage=0},20000);
+    if(k===KONAMI[SEC.ki]){SEC.ki++;if(SEC.ki===KONAMI.length)setTimeout(()=>secShow(2),250)}
+    else SEC.ki=(k===KONAMI[0]?1:0);
+  }else if(e.key==='Escape'&&SEC.stage)secClose();
+},true);
+function lockClick(){
+  const c=$('lockcard');
+  if(SEC.done){secShow(4);return}
+  SEC.clicks++;clearTimeout(SEC.t);SEC.t=setTimeout(()=>{SEC.clicks=0},4000);
+  if(c){c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake')}
+  if(SEC.clicks>=10){SEC.clicks=0;secShow(1)}
+}
 $('grid').addEventListener('click',e=>{
+  if(e.target.closest('[data-lock]')){lockClick();return}
   const f=e.target.closest('[data-fav]');
   if(f){e.stopPropagation();const id=f.dataset.fav;ST.fav=ST.fav.includes(id)?ST.fav.filter(x=>x!==id):[...ST.fav,id];save();grid();return}
   const c=e.target.closest('.card');if(c)go(c.dataset.id)});
-$('grid').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('card')){e.preventDefault();go(e.target.dataset.id)}});
+$('grid').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.lock){e.preventDefault();lockClick();return}if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('card')){e.preventDefault();go(e.target.dataset.id)}});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){filter=b.dataset.t;chips();grid()}});
 $('q').addEventListener('input',e=>{query=e.target.value;grid()});
 addEventListener('keydown',e=>{if(e.key==='/'&&!$('player').classList.contains('on')&&document.activeElement!==$('q')){e.preventDefault();$('q').focus()}});
