@@ -8,10 +8,10 @@ window.GAMES = [
     emoji: '🍕',
     tags: ['3D', 'Terror', 'Historia'],
     desc: 'Turno de noche en una pizzería cerrada desde 1994. Prepara tres pedidos, sigue las pistas y registra lo imposible antes de que suene el teléfono.',
-    controls: 'WASD mover · ratón mirar · E usar · R registrar · F linterna · Shift correr · Esc pausa',
+    controls: 'WASD mover · ratón mirar · E usar · R registrar · F linterna · Shift correr · M sonido · Esc pausa',
+    help: 'Coge masa (E), añade salsa y queso, y los extras que pida el ticket; hornéala 8 segundos (a los 16 se quema), ponla en la bandeja y entrégala en la caja. Cuando oigas una pista rara (pasos, teléfono, silla, ticket), busca el origen, míralo y pulsa R para registrarlo. Entrega 3 pedidos y registra 3 anomalías antes de las 6:00 sin que el estrés llegue al 100%.',
     colors: ['#d3442e', '#e7bd78'],
-    disabled: true,
-    status: 'Actualizando'
+    badge: 'Mejorado'
   },
   {
     id: 'turno-de-caja',
